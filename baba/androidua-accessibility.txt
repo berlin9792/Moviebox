@@ -1,0 +1,528 @@
+- document:
+  - banner:
+    - button "Dekho Hatke Home": Dekho Hatke
+    - button "Mookuthi Amman 2 [Hindi] Search":
+      - img
+      - text: Mookuthi Amman 2 [Hindi] Search
+    - button "Filter Catalog":
+      - img
+    - button "Paste Link":
+      - img
+    - button "Downloads":
+      - img
+    - combobox "Select Language":
+      - option "EN" [selected]
+      - option "हिन्दी"
+      - option "العربية"
+      - option "FR"
+      - option "ID"
+      - option "اردو"
+      - option "FIL"
+    - navigation "Content Channels":
+      - button "Trending"
+      - button "Movie"
+      - button "TV"
+      - button "Anime"
+      - button "ShortTV"
+      - button "Kids"
+      - button "Indian"
+      - button "Hindi"
+      - button "Most Watched"
+      - button "Midnight"
+  - main:
+    - region "Browse Catalog":
+      - img "Tantara [Hindi]"
+      - text: TV Series Hindi ★ 8.0
+      - heading "Tantara [Hindi]" [level=2]
+      - img "Maatrubhumi [Hindi][CAM]"
+      - text: Movie Hindi ★ 6.8
+      - heading "Maatrubhumi [Hindi][CAM]" [level=2]
+      - img "Panchayat [Hindi]"
+      - text: TV Series Hindi ★ 9.0
+      - heading "Panchayat [Hindi]" [level=2]
+      - img "Mookuthi Amman 2 [Hindi]"
+      - text: Movie Hindi ★ 6.0
+      - heading "Mookuthi Amman 2 [Hindi]" [level=2]
+      - img "Fool Night [Hindi]"
+      - text: TV Series Hindi ★ 7.1
+      - heading "Fool Night [Hindi]" [level=2]
+      - img "Bigg Boss [Hindi]"
+      - text: TV Series Hindi ★ 3.8
+      - heading "Bigg Boss [Hindi]" [level=2]
+      - img "Overgeared [Hindi]"
+      - text: TV Series Hindi ★ 8.0
+      - heading "Overgeared [Hindi]" [level=2]
+      - img "अपने TV पर MovieBoxTV इंस्टॉल करें"
+      - text: Movie
+      - heading "अपने TV पर MovieBoxTV इंस्टॉल करें" [level=2]
+      - button "Previous Banner":
+        - img
+      - button "Next Banner":
+        - img
+      - text: Tantara [Hindi] 2026 | Drama | History
+      - img
+      - text: Maatrubhumi [Hindi][CAM] 2026 | Action | War
+      - img
+      - text: Panchayat [Hindi] 2020 | Comedy | Drama
+      - img
+      - text: Mookuthi Amman 2 [Hindi] 2026 | Comedy | Fantasy
+      - img
+      - text: Fool Night [Hindi] 2026 | Anime | Sci-Fi
+      - img
+      - text: Bigg Boss [Hindi] 2006 | Reality-TV
+      - img
+      - text: Overgeared [Hindi] 2026 | Anime | Action
+      - img
+      - text: अपने TV पर MovieBoxTV इंस्टॉल करें Movie
+      - img
+      - tablist "Carousel Slides":
+        - button "Slide 1"
+        - button "Slide 2"
+        - button "Slide 3"
+        - button "Slide 4"
+        - button "Slide 5"
+        - button "Slide 6"
+        - button "Slide 7"
+        - button "Slide 8"
+      - heading "Categories" [level=2]
+      - button "Filter >"
+      - button "All"
+      - button "Action"
+      - button "Romance"
+      - button "Comedy"
+      - button "Sci-Fi"
+      - button "Thriller"
+      - button "Horror"
+      - button "Animation"
+      - heading "🔥Hot Short TV" [level=2]
+      - button "All >"
+      - img "Raj Tilak"
+      - text: 1 Raj Tilak 2024 • Modern Drama
+      - img "Golden Boy Ki Love Story"
+      - text: 2 Golden Boy Ki Love Story 2024 • Modern Drama
+      - img "Love In Paris"
+      - text: 3 Love In Paris 2024 • Modern Drama
+      - img "Fake Doctor"
+      - text: 4 Fake Doctor 2024 • Modern Drama
+      - img "Too much, Mr husband"
+      - text: 5 Too much, Mr husband 2024 • Modern Drama
+      - img "My Lucky Star"
+      - text: 6 My Lucky Star 2024 • Modern Drama
+      - img "King's Killer Comeback"
+      - text: 7 King's Killer Comeback 2024 • Modern Drama
+      - img "Laapata Rajkumar"
+      - text: 8 Laapata Rajkumar 2024 • Modern Drama
+      - heading "🔥Trending Now" [level=2]
+      - button "All >"
+      - img "Tantara [Hindi]"
+      - text: Hindi 1 Tantara [Hindi] 2026 • Drama, History
+      - img "Donga Naa Koduku [Hindi]"
+      - text: Hindi 2 Donga Naa Koduku [Hindi] 2026 • Comedy, Crime
+      - img "Bouma [Hindi]"
+      - text: Hindi 3 Bouma [Hindi] 2026 • Crime, Horror
+      - 'img "Fall 2: Deadpoint [Hindi]"'
+      - text: "Hindi 4 Fall 2: Deadpoint [Hindi] 2026 • Adventure, Drama"
+      - img "How to Make a Killing [Hindi]"
+      - text: Hindi 5 How to Make a Killing [Hindi] 2026 • Comedy, Drama
+      - img "Panchayat [Hindi]"
+      - text: Hindi 6 Panchayat [Hindi] 2020 • Comedy, Drama
+      - img "How to Rob a Bank [Hindi]"
+      - text: Hindi 7 How to Rob a Bank [Hindi] 2026 • Action, Comedy
+      - 'img "Maxton Hall: The World Between Us [Hindi]"'
+      - text: "Hindi 8 Maxton Hall: The World Between Us [Hindi] 2024 • Drama, Romance"
+      - img "Mookuthi Amman 2 [Hindi]"
+      - text: Hindi 9 Mookuthi Amman 2 [Hindi] 2026 • Comedy, Fantasy
+      - img "Uttar Da Puttar [Hindi]"
+      - text: Hindi 10 Uttar Da Puttar [Hindi] 2026 • Comedy, Drama
+      - img "The Scarecrow [Hindi]"
+      - text: Hindi 8.1 The Scarecrow [Hindi] 2026 • Crime, Drama
+      - img "Because This Is My First Life [Hindi]"
+      - text: Hindi 8.0 Because This Is My First Life [Hindi] 2017 • Comedy, Drama
+      - img "Falling Into Your Smile [Hindi]"
+      - text: Hindi 8.1 Falling Into Your Smile [Hindi] 2021 • Comedy, Drama
+      - img "Her Private Life [Hindi]"
+      - text: Hindi 7.6 Her Private Life [Hindi] 2021 • Comedy, Drama
+      - heading "🆓Free Now!" [level=2]
+      - button "All >"
+      - 'img "Magic City: An American Fantasy"'
+      - text: "TV 6.4 Magic City: An American Fantasy 2025 • Documentary"
+      - img "Thamma 2"
+      - text: 6.8 Thamma 2 2026 • Drama
+      - img "Cherry"
+      - text: 5.7 Cherry 2023 • Comedy, Drama
+      - img "Tangled [Hindi]"
+      - text: Hindi 7.7 Tangled [Hindi] 2010 • Animation, Adventure
+      - img "Toaster [Hindi]"
+      - text: Hindi 6.9 Toaster [Hindi] 2026 • Comedy, Drama
+      - img "The Gallerist [Hindi]"
+      - text: Hindi 5.1 The Gallerist [Hindi] 2026 • Comedy, Crime
+      - img "Rebel [Hindi]"
+      - text: Hindi 5.4 Rebel [Hindi] 2016 • Action, Drama
+      - img "Escape Room [Hindi]"
+      - text: Hindi 6.4 Escape Room [Hindi] 2019 • Action, Adventure
+      - img "After the Party"
+      - text: TV 7.1 After the Party 2014 • Comedy
+      - 'img "Fast & Furious Presents: Hobbs & Shaw [Hindi]"'
+      - text: "Hindi 6.5 Fast & Furious Presents: Hobbs & Shaw [Hindi] 2019 • Action, Adventure"
+      - img "Legend of the Female General"
+      - text: TV 8.0 Legend of the Female General 2025 • Action, Drama
+      - img "Maharaj [Hindi]"
+      - text: Hindi 6.5 Maharaj [Hindi] 2024 • Biography, Crime
+      - img "Bodyguard [Hindi]"
+      - text: Hindi 4.8 Bodyguard [Hindi] 2011 • Action, Comedy
+      - img "Pop Kaun [Hindi]"
+      - text: Hindi 6.3 Pop Kaun [Hindi] 2023 • Comedy, Drama
+      - img "Srimad Ramayana [Hindi]"
+      - text: Hindi 9.0 Srimad Ramayana [Hindi] 2024 • Adventure, Drama
+      - img "Oh My Ghost [Hindi]"
+      - text: Hindi 2.3 Oh My Ghost [Hindi] 2022 • Comedy, Horror
+      - img "Paranormal Whacktivity"
+      - text: 2.4 Paranormal Whacktivity 2018 • Comedy, Horror
+      - heading "🔥Cinema" [level=2]
+      - button "All >"
+      - img "Maatrubhumi [Hindi][CAM]"
+      - text: Hindi 6.8 Maatrubhumi [Hindi][CAM] 2026 • Action, War
+      - img "Yeh Prem Mol Liya [Hindi][CAM]"
+      - text: Hindi 5.5 Yeh Prem Mol Liya [Hindi][CAM] 2026 • Comedy, Drama
+      - 'img "OM Chapter 1: Udhiram - The Blood Wood [Hindi][CAM]"'
+      - text: "Hindi 6.1 OM Chapter 1: Udhiram - The Blood Wood [Hindi][CAM] 2026 • Action, Crime"
+      - img "Godzilla Minus Zero [Hindi][CAM]"
+      - text: Hindi 7.8 Godzilla Minus Zero [Hindi][CAM] 2026 • Action, Drama
+      - img "Pratap [Hindi][CAM]"
+      - text: Hindi 7.4 Pratap [Hindi][CAM] 2026 • Action, Drama
+      - img "Nanhey Dil [Hindi][CAM]"
+      - text: Hindi 6.6 Nanhey Dil [Hindi][CAM] 2026 • Drama, Family
+      - img "Kalli Kheti [Hindi][CAM]"
+      - text: Hindi 6.3 Kalli Kheti [Hindi][CAM] 2026 • Drama, Horror
+      - img "Pehla Pyaar Doosri Baar [Hindi][CAM]"
+      - text: Hindi 8.2 Pehla Pyaar Doosri Baar [Hindi][CAM] 2026 • Comedy, Romance
+      - img "Tu Hai Meri Kiran [Hindi][CAM]"
+      - text: Hindi 6.6 Tu Hai Meri Kiran [Hindi][CAM] 2026 • Mystery, Romance
+      - img "Tum Mere Ho [Hindi][CAM]"
+      - text: Hindi 8.7 Tum Mere Ho [Hindi][CAM] 2026 • Drama, Romance
+      - 'img "Prahaar: The Untold Story of Ujjwal Nikam [Hindi]"'
+      - text: "Hindi 6.0 Prahaar: The Untold Story of Ujjwal Nikam [Hindi] 2026 • Biography, Drama"
+      - img "Shree Ramayan Katha [Hindi][CAM]"
+      - text: Hindi 1.0 Shree Ramayan Katha [Hindi][CAM] 2026 • Drama
+      - img "City Lights [Hindi][CAM]"
+      - text: Hindi 8.1 City Lights [Hindi][CAM] 2026 • Drama, Romance
+      - img "Hari Ka Om [Hindi][CAM]"
+      - text: Hindi 6.4 Hari Ka Om [Hindi][CAM] 2026 • Comedy, Drama
+      - img "Love Lottery [Hindi][CAM]"
+      - text: Hindi 9.1 Love Lottery [Hindi][CAM] 2026 • Drama, Romance
+      - heading "Coming Soon" [level=2]
+      - button "All >"
+      - img "Yu Yu Hakusho [Hindi]"
+      - text: Hindi 7.2 Yu Yu Hakusho [Hindi] 2023 • Action, Adventure
+      - img "Victorian Psycho [Hindi]"
+      - text: Hindi 6.3 Victorian Psycho [Hindi] 2026 • Comedy, Horror
+      - 'img "Batman Knightfall Part 2: Knightquest [Hindi]"'
+      - text: "Hindi 6.8 Batman Knightfall Part 2: Knightquest [Hindi] 2026 • Animation, Adventure"
+      - img "Give Me Some Sugah [Hindi]"
+      - text: Hindi 6.0 Give Me Some Sugah [Hindi] 2026 • Drama
+      - img "The Cage [Hindi]"
+      - text: Hindi 6.5 The Cage [Hindi] 2024 • Biography, Drama
+      - img "Quiztopia [Hindi]"
+      - text: Hindi 6.5 Quiztopia [Hindi] 2026 • Drama, Sci-Fi
+      - img "Hide and See! [Hindi]"
+      - text: Hindi 7.0 Hide and See! [Hindi] 2026 • Drama
+      - 'img "Ted: The Animated Series [Hindi]"'
+      - text: "Hindi 6.0 Ted: The Animated Series [Hindi] 2026 • Animation, Comedy"
+      - img "Tuiskoms [Hindi]"
+      - text: Hindi 6.2 Tuiskoms [Hindi] 2025 • Comedy, Drama
+      - img "Unaccustomed Earth [Hindi]"
+      - text: Hindi 6.3 Unaccustomed Earth [Hindi] 2026 • Drama, Family
+      - img "Call Me Bae [Hindi]"
+      - text: Hindi 6.1 Call Me Bae [Hindi] 2024 • Drama
+      - img "Chor Nikal Ke Bhaga 2 [Hindi]"
+      - text: Hindi 6.9 Chor Nikal Ke Bhaga 2 [Hindi] 2026 • Crime, Thriller
+      - img "Living the Dream [Hindi]"
+      - text: Hindi 6.1 Living the Dream [Hindi] 2026 • Animation, Comedy
+      - img "Frisco King [Hindi]"
+      - text: Hindi 6.3 Frisco King [Hindi] 2026 • Crime, Drama
+      - img "Paper Tiger [Hindi]"
+      - text: Hindi 7.0 Paper Tiger [Hindi] 2026 • Crime, Drama
+      - 'img "Disney Twisted-Wonderland: The Animation [Hindi]"'
+      - text: "Hindi 5.9 Disney Twisted-Wonderland: The Animation [Hindi] 2025 • Anime, Action"
+      - img "Emily in Paris [Hindi]"
+      - text: Hindi 6.8 Emily in Paris [Hindi] 2024 • Comedy, Drama
+      - img "King [Hindi]"
+      - text: Hindi 7.0 King [Hindi] 2026 • Action, Drama
+      - img "Dada [Hindi]"
+      - text: Hindi 6.1 Dada [Hindi] 2026 • Action, Crime
+      - img "The Åre Murders [Hindi]"
+      - text: Hindi 6.7 The Åre Murders [Hindi] 2025 • Crime, Drama
+      - 'img "The Hunger Games: Sunrise on the Reaping [Hindi]"'
+      - text: "Hindi 7.5 The Hunger Games: Sunrise on the Reaping [Hindi] 2026 • Action, Adventure"
+      - img "Ebenezer [Hindi]"
+      - text: Hindi 7.2 Ebenezer [Hindi] 2026 • Adventure, Comedy
+      - img "Mayfair Witches [Hindi]"
+      - text: Hindi 6.2 Mayfair Witches [Hindi] 2023 • Drama, Fantasy
+      - img "Daanv [Hindi]"
+      - text: Hindi 6.6 Daanv [Hindi] 2026 • Drama
+      - img "Sakamoto Days [Hindi]"
+      - text: Hindi 7.5 Sakamoto Days [Hindi] 2024 • Anime, Action
+      - img "Common Aadmi [Hindi]"
+      - text: Hindi 7.1 Common Aadmi [Hindi] 2000 • Drama
+      - heading "Bollywood" [level=2]
+      - button "All >"
+      - img "Bouma [Hindi]"
+      - text: Hindi 8.1 Bouma [Hindi] 2026 • Crime, Horror
+      - img "Uttar Da Puttar [Hindi]"
+      - text: Hindi 6.5 Uttar Da Puttar [Hindi] 2026 • Comedy, Drama
+      - 'img "Mirzapur: The Movie [Hindi]"'
+      - text: "Hindi 7.2 Mirzapur: The Movie [Hindi] 2026 • Action, Crime"
+      - 'img "The Vvaan: Force of the Forrest [Hindi]"'
+      - text: "Hindi 5.2 The Vvaan: Force of the Forrest [Hindi] 2026 • Action, Adventure"
+      - img "Gajab Raat [Hindi]"
+      - text: Hindi 5.9 Gajab Raat [Hindi] 2026 • Crime, Drama
+      - img "Main Ladega [Hindi]"
+      - text: Hindi 9.2 Main Ladega [Hindi] 2024 • Drama
+      - img "Cocktail 2 [Hindi]"
+      - text: Hindi 6.4 Cocktail 2 [Hindi] 2026 • Comedy, Drama
+      - img "Parivarik ManuRanjan [Hindi]"
+      - text: Hindi 6.7 Parivarik ManuRanjan [Hindi] 2026 • Comedy, Drama
+      - img "Tu Yaa Main [Hindi]"
+      - text: Hindi 6.7 Tu Yaa Main [Hindi] 2026 • Romance, Thriller
+      - img "Daayra [Hindi]"
+      - text: Hindi 7.1 Daayra [Hindi] 2026 • Crime, Drama
+      - heading "South Indian" [level=2]
+      - button "All >"
+      - img "Donga Naa Koduku [Hindi]"
+      - text: Hindi 9.2 Donga Naa Koduku [Hindi] 2026 • Comedy, Crime
+      - img "Mookuthi Amman 2 [Hindi]"
+      - text: Hindi 6.0 Mookuthi Amman 2 [Hindi] 2026 • Comedy, Fantasy
+      - 'img "Aadarsha Kutumbam House No: 47 - AK 47 [Hindi]"'
+      - text: "Hindi 6.6 Aadarsha Kutumbam House No: 47 - AK 47 [Hindi] 2026 • Action, Comedy"
+      - img "Anbil Avan [Hindi]"
+      - text: Hindi 9.6 Anbil Avan [Hindi] 2026 • Action, Drama
+      - img "Haiku [Hindi]"
+      - text: Hindi 7.7 Haiku [Hindi] 2026 • Drama, Romance
+      - img "#CULT [Hindi]"
+      - text: "Hindi 6.0 #CULT [Hindi] 2026 • Action, Horror"
+      - img "Premada Oorali [Hindi]"
+      - text: Hindi 6.0 Premada Oorali [Hindi] 2026 • Drama, Family
+      - img "Pradhama Drishtiya Kuttakkar [Hindi]"
+      - text: Hindi 6.3 Pradhama Drishtiya Kuttakkar [Hindi] 2026 • Crime, Drama
+      - img "Ranabaali [Hindi]"
+      - text: Hindi 6.6 Ranabaali [Hindi] 2026 • Action, Drama
+      - img "Immortal [Hindi]"
+      - text: Hindi 6.6 Immortal [Hindi] 2026 • Fantasy, Horror
+      - img "Don't Trouble the Trouble [Hindi]"
+      - text: Hindi 6.4 Don't Trouble the Trouble [Hindi] 2026 • Action, Comedy
+      - img "Pattas [Hindi]"
+      - text: Hindi 6.5 Pattas [Hindi] 2020 • Action, Drama
+      - img "The Paradise [Hindi]"
+      - text: Hindi 5.5 The Paradise [Hindi] 2026 • Action, Adventure
+      - img "Khalifa [Hindi]"
+      - text: Hindi 5.9 Khalifa [Hindi] 2026 • Action, Crime
+      - img "Mandaadi [Hindi]"
+      - text: Hindi 7.9 Mandaadi [Hindi] 2026 • Action, Drama
+      - img "Toxic [Hindi]"
+      - text: Hindi 3.9 Toxic [Hindi] 2026 • Action, Crime
+      - heading "Hollywood" [level=2]
+      - button "All >"
+      - img "How to Rob a Bank [Hindi]"
+      - text: Hindi 6.4 How to Rob a Bank [Hindi] 2026 • Action, Comedy
+      - img "The Man with the Bag [Hindi]"
+      - text: Hindi 5.6 The Man with the Bag [Hindi] 2026 • Action, Comedy
+      - img "Runner [Hindi]"
+      - text: Hindi 6.6 Runner [Hindi] 2026 • Action, Comedy
+      - img "Drive - The Pretenders [Hindi]"
+      - text: Hindi 6.3 Drive - The Pretenders [Hindi] 2026 • Drama, Romance
+      - img "Masterplan [Hindi]"
+      - text: Hindi 5.4 Masterplan [Hindi] 2026 • Comedy, Crime
+      - img "Love of Your Life [Hindi]"
+      - text: Hindi 6.5 Love of Your Life [Hindi] 2026 • Drama, Romance
+      - img "The Social Reckoning [Hindi]"
+      - text: Hindi 6.5 The Social Reckoning [Hindi] 2026 • Biography, Drama
+      - 'img "Avengers Endgame: Encore [Hindi]"'
+      - text: "Hindi 6.0 Avengers Endgame: Encore [Hindi] 2026 • Action, Adventure"
+      - img "Other Mommy [Hindi]"
+      - text: Hindi 5.3 Other Mommy [Hindi] 2026 • Horror
+      - img "Verity [Hindi]"
+      - text: Hindi 6.0 Verity [Hindi] 2026 • Crime, Drama
+      - img "Hokum [Hindi]"
+      - text: Hindi 8.0 Hokum [Hindi] 2026 • Horror
+      - img "The Love Hypothesis [Hindi]"
+      - text: Hindi 6.1 The Love Hypothesis [Hindi] 2026 • Comedy, Romance
+      - img "You+Me - Against the World [Hindi]"
+      - text: Hindi 4.8 You+Me - Against the World [Hindi] 2026 • Drama, Romance
+      - heading "Indian Drama" [level=2]
+      - button "All >"
+      - img "Panchayat [Hindi]"
+      - text: Hindi 9.0 Panchayat [Hindi] 2020 • Comedy, Drama
+      - img "Dhai Chaal"
+      - text: TV 6.0 Dhai Chaal 2026 • Drama, Thriller
+      - img "Dhindora [Hindi]"
+      - text: Hindi 8.7 Dhindora [Hindi] 2021 • Comedy, Drama
+      - img "Bigg Boss [Hindi]"
+      - text: Hindi 3.8 Bigg Boss [Hindi] 2006 • Reality-TV
+      - img "Campus Diaries [Hindi]"
+      - text: Hindi 8.7 Campus Diaries [Hindi] 2022 • Comedy, Drama
+      - img "Student of the Year 3 [Hindi]"
+      - text: Hindi 4.4 Student of the Year 3 [Hindi] 2023 • Drama
+      - img "The Legend of Hanuman [Hindi]"
+      - text: Hindi 9.1 The Legend of Hanuman [Hindi] 2021 • Animation, Adventure
+      - img "Ali Baba aur 40 Bhoot [Hindi]"
+      - text: Hindi 6.3 Ali Baba aur 40 Bhoot [Hindi] 2026 • Comedy, Horror
+      - img "The Great Indian Kapil Show [Hindi]"
+      - text: Hindi 6.5 The Great Indian Kapil Show [Hindi] 2024 • Comedy, Talk-Show
+      - img "MTV Roadies [Hindi]"
+      - text: Hindi 4.5 MTV Roadies [Hindi] 2003 • Adventure, Reality-TV
+      - img "Akka [Hindi]"
+      - text: Hindi 5.2 Akka [Hindi] 2026 • Crime, Drama
+      - img "Pati Patni Aur Panga [Hindi]"
+      - text: Hindi 7.6 Pati Patni Aur Panga [Hindi] 2025 • Drama
+      - img "Adarsh Baal Vidyalaya [Hindi]"
+      - text: Hindi 8.1 Adarsh Baal Vidyalaya [Hindi] 2026 • Comedy, Drama
+      - img "Sapne Vs Everyone [Hindi]"
+      - text: Hindi 9.2 Sapne Vs Everyone [Hindi] 2024 • Drama
+      - img "Brothers and Sisters [Hindi]"
+      - text: Hindi 7.1 Brothers and Sisters [Hindi] 2026 • Family, Drama
+      - img "Musafir Cafe [Hindi]"
+      - text: Hindi 7.5 Musafir Cafe [Hindi] 2026 • Drama, Romance
+      - img "The Court [Hindi]"
+      - text: Hindi 6.5 The Court [Hindi] 2026 • Drama
+      - heading "Top Anime" [level=2]
+      - button "All >"
+      - img "Fool Night [Hindi]"
+      - text: Hindi 1 Fool Night [Hindi] 2026 • Anime, Sci-Fi
+      - img "The Detective Is Already Dead [Hindi]"
+      - text: Hindi 2 The Detective Is Already Dead [Hindi] 2021 • Anime, Comedy
+      - img "That Time I Got Reincarnated as a Slime [Hindi]"
+      - text: Hindi 3 That Time I Got Reincarnated as a Slime [Hindi] 2024 • Anime, Action
+      - img "Overgeared [Hindi]"
+      - text: Hindi 4 Overgeared [Hindi] 2026 • Anime, Action
+      - img "Blue Box [Hindi]"
+      - text: Hindi 5 Blue Box [Hindi] 2024 • Anime, Comedy
+      - img "Tokyo Ghoul [Hindi]"
+      - text: Hindi 6 Tokyo Ghoul [Hindi] 2014 • Anime, Action
+      - img "The Exiled Heavy Knight Knows How to Game the System [Hindi]"
+      - text: Hindi 7 The Exiled Heavy Knight Knows How to Game the System [Hindi] 2026 • Anime, Action
+      - img "Ranma ½ [Hindi]"
+      - text: Hindi 8 Ranma ½ [Hindi] 2024 • Anime, Action
+      - img "As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World [Hindi]"
+      - text: Hindi 9 As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World [Hindi] 2024 • Anime, Fantasy
+      - img "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life [Hindi]"
+      - text: Hindi 10 The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life [Hindi] 2026 • Anime, Adventure
+      - img "JoJo's Bizarre Adventure [Hindi]"
+      - text: Hindi 8.5 JoJo's Bizarre Adventure [Hindi] 2012 • Anime, Action
+      - heading "Original K-Dramas" [level=2]
+      - button "All >"
+      - img "Tantara"
+      - text: TV 8.0 Tantara 2026 • Drama, History
+      - img "100 Days of Deception"
+      - text: TV 8.5 100 Days of Deception 2026 • Action, Crime
+      - img "Gift"
+      - text: TV 8.5 Gift 2026 • Drama, Fantasy
+      - img "Signal"
+      - text: TV 8.4 Signal 2016 • Crime, Drama
+      - img "The Remarried Empress"
+      - text: TV 7.2 The Remarried Empress 2026 • Drama, Fantasy
+      - img "The Blue Road"
+      - text: TV 7.0 The Blue Road 2026 • Crime, Drama
+      - img "Nine to Six"
+      - text: TV 6.3 Nine to Six 2026 • Comedy, Drama
+      - img "Sacred Jewel"
+      - text: TV 6.5 Sacred Jewel 2026 • Action, Drama
+      - img "Crash"
+      - text: TV 7.5 Crash 2024 • Action, Comedy
+      - img "Good Partner"
+      - text: TV 7.8 Good Partner 2024 • Comedy, Crime
+      - img "Love in Disguise"
+      - text: TV 7.8 Love in Disguise 2026 • Comedy, Mystery
+      - img "The Substitute"
+      - text: TV 6.1 The Substitute 2026 • Crime, Drama
+      - img "Final Table"
+      - text: TV 6.7 Final Table 2026 • Drama
+      - img "Dead-End Job"
+      - text: TV 6.9 Dead-End Job 2026 • Drama, Fantasy
+      - img "Francesca Next Door"
+      - text: TV 7.1 Francesca Next Door 2026 • Drama, Comedy
+      - img "Happy Anding"
+      - text: TV 7.0 Happy Anding 2026 • Drama, Comedy
+      - img "What a Boss Wants"
+      - text: TV 6.1 What a Boss Wants 2026 • Drama, Comedy
+      - img "Sword & Silence"
+      - text: TV 6.3 Sword & Silence 2023 • Action, History
+      - img "One of a Kind Romance"
+      - text: TV 6.4 One of a Kind Romance 2026 • Comedy, Drama
+      - heading "Original C-Dramas" [level=2]
+      - button "All >"
+      - img "Sunshine Through the Rain"
+      - text: TV 8.6 Sunshine Through the Rain 2026 • Drama, Romance
+      - img "Yunchu's Vengeance"
+      - text: TV 6.8 Yunchu's Vengeance 2026 • Drama, Fantasy
+      - img "When I Meet the Moon"
+      - text: TV 6.0 When I Meet the Moon 2023 • Drama, Romance
+      - img "Where the Mask Ends"
+      - text: TV 7.9 Where the Mask Ends 2026 • Drama, Romance
+      - img "Accidentally Come Back"
+      - text: TV 7.0 Accidentally Come Back 2026 • drama
+      - img "Live in This Moment"
+      - text: TV 6.2 Live in This Moment 2026 • Drama
+      - img "Taming the Husband"
+      - text: TV 6.7 Taming the Husband 2026 • Drama, Romance
+      - img "The Melody of Love"
+      - text: TV 7.0 The Melody of Love 2026 • Drama, Fantasy
+      - img "That Untold Stories"
+      - text: TV 0 That Untold Stories 2026 • Drama
+      - img "The Lament of Autumn"
+      - text: TV 6.9 The Lament of Autumn 2026 • Drama, Romance
+      - img "Pursuit of Jade"
+      - text: TV 8.7 Pursuit of Jade 2026 • Drama, Romance
+      - img "The Early Spring"
+      - text: TV 8.1 The Early Spring 2026 • Drama, Romance
+      - img "Blossom in Darkness"
+      - text: TV 8.3 Blossom in Darkness 2026 • Drama
+      - img "River of No Return"
+      - text: TV 5.9 River of No Return 2026 • Drama
+      - img "Still a Family"
+      - text: TV 6.2 Still a Family 2023 • Drama, Family
+      - img "Miracles of the ER"
+      - text: TV 6.8 Miracles of the ER 2026 • Drama
+      - img "Tigers Sniff the Rose"
+      - text: TV 6.2 Tigers Sniff the Rose 2026 • Drama
+      - img "Spring of the Blade"
+      - text: TV 7.1 Spring of the Blade 2026 • Drama, Family
+      - img "The Silent Storm"
+      - text: TV 6.4 The Silent Storm 2023 • Crime, Drama
+      - img "The Best Thing"
+      - text: TV 8.3 The Best Thing 2025 • Drama, Romance
+      - heading "Original Western TV" [level=2]
+      - button "All >"
+      - img "P-Valley"
+      - text: TV 7.5 P-Valley 2020 • Crime, Drama
+      - img "Only Murders in the Building"
+      - text: TV 8.0 Only Murders in the Building 2021 • Comedy, Crime
+      - img "Ruthless"
+      - text: TV 4.7 Ruthless 2020 • Crime, Drama
+      - img "The One That's Coming"
+      - text: TV 7.6 The One That's Coming 2007 • Comedy
+      - img "Yellowjackets"
+      - text: TV 7.7 Yellowjackets 2021 • Drama, Horror
+      - img "Percy Jackson and the Olympians"
+      - text: TV 7.0 Percy Jackson and the Olympians 2023 • Action, Adventure
+      - img "The Chosen"
+      - text: TV 9.1 The Chosen 2019 • Biography, Drama
+      - img "12 12 12"
+      - text: TV 5.6 12 12 12 2026 • Action, Crime
+      - img "The Good Daughter"
+      - text: TV 7.7 The Good Daughter 2026 • Crime, Drama
+      - img "The Institute"
+      - text: TV 6.7 The Institute 2025 • Horror, Sci-Fi
+      - img "It Gets Worse"
+      - text: TV 6.5 It Gets Worse 2026 • Comedy
+      - img "All's Fair"
+      - text: TV 3.7 All's Fair 2025 • Comedy, Drama
+      - img "Stick"
+      - text: TV 7.3 Stick 2025 • Comedy, Drama
+      - img "Homestead"
+      - text: TV 5.8 Homestead 2024 • Action, Drama
+      - img "Nocturne"
+      - text: TV 7.4 Nocturne 2026 • Crime, Drama
+      - 'img "Dexter: Resurrection"'
+      - text: "TV 9.0 Dexter: Resurrection 2025 • Crime, Drama"
+      - heading "Discover More" [level=2]
+      - button "Loading more..."

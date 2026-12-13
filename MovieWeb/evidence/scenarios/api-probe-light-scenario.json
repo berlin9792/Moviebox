@@ -1,0 +1,238 @@
+{
+  "browser": {
+    "mode": "launch",
+    "executable_path": "/home/codespace/.cache/chromium-deps/chromium-headed-wrapper.sh",
+    "headless": false
+  },
+  "start_url": {
+    "url": "https://dekhodev.dekhohatke.store/api/search-suggest?q=Mookuthi",
+    "query": []
+  },
+  "actions": [
+    {
+      "step_id": "search",
+      "action": "request",
+      "method": "GET",
+      "path": "/api/search",
+      "query": [
+        {
+          "name": "q",
+          "value": {
+            "source": "literal",
+            "value": "Mookuthi"
+          }
+        },
+        {
+          "name": "page",
+          "value": {
+            "source": "literal",
+            "value": "1"
+          }
+        },
+        {
+          "name": "subjectType",
+          "value": {
+            "source": "literal",
+            "value": "0"
+          }
+        }
+      ],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": {
+            "source": "literal",
+            "value": "application/json"
+          }
+        },
+        {
+          "name": "X-User-Lang",
+          "value": {
+            "source": "literal",
+            "value": "en"
+          }
+        },
+        {
+          "name": "X-User-Aid",
+          "value": {
+            "source": "literal",
+            "value": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "step_id": "detail",
+      "action": "request",
+      "method": "GET",
+      "path": "/api/detail",
+      "query": [
+        {
+          "name": "subjectId",
+          "value": {
+            "source": "literal",
+            "value": "6955015791574508192"
+          }
+        },
+        {
+          "name": "detailPath",
+          "value": {
+            "source": "literal",
+            "value": "mookuthi-amman-2-hindi-W1qcYfR2Mh8"
+          }
+        }
+      ],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": {
+            "source": "literal",
+            "value": "application/json"
+          }
+        },
+        {
+          "name": "X-User-Lang",
+          "value": {
+            "source": "literal",
+            "value": "en"
+          }
+        },
+        {
+          "name": "X-User-Aid",
+          "value": {
+            "source": "literal",
+            "value": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "step_id": "subtitles",
+      "action": "request",
+      "method": "GET",
+      "path": "/api/subtitles",
+      "query": [
+        {
+          "name": "subjectId",
+          "value": {
+            "source": "literal",
+            "value": "6955015791574508192"
+          }
+        },
+        {
+          "name": "detailPath",
+          "value": {
+            "source": "literal",
+            "value": "mookuthi-amman-2-hindi-W1qcYfR2Mh8"
+          }
+        },
+        {
+          "name": "se",
+          "value": {
+            "source": "literal",
+            "value": "0"
+          }
+        },
+        {
+          "name": "ep",
+          "value": {
+            "source": "literal",
+            "value": "0"
+          }
+        }
+      ],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": {
+            "source": "literal",
+            "value": "application/json"
+          }
+        },
+        {
+          "name": "X-User-Lang",
+          "value": {
+            "source": "literal",
+            "value": "en"
+          }
+        },
+        {
+          "name": "X-User-Aid",
+          "value": {
+            "source": "literal",
+            "value": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "step_id": "play",
+      "action": "request",
+      "method": "POST",
+      "path": "/api/play",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": {
+            "source": "literal",
+            "value": "application/json"
+          }
+        },
+        {
+          "name": "X-User-Lang",
+          "value": {
+            "source": "literal",
+            "value": "en"
+          }
+        },
+        {
+          "name": "X-User-Aid",
+          "value": {
+            "source": "literal",
+            "value": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      ],
+      "json": {
+        "subjectId": "6955015791574508192",
+        "detailPath": "mookuthi-amman-2-hindi-W1qcYfR2Mh8",
+        "se": 0,
+        "ep": 0
+      },
+      "expected_status": [
+        200
+      ]
+    },
+    {
+      "step_id": "settle_api",
+      "action": "wait_for_timeout",
+      "duration_ms": 1000
+    }
+  ],
+  "capture": {
+    "at_end": [
+      "url"
+    ],
+    "events": [
+      "network"
+    ],
+    "network": {
+      "request_body": true,
+      "response_body": true,
+      "header_values": true
+    },
+    "limits": {
+      "max_network_body_bytes": 200000,
+      "max_network_body_allocation_bytes": 2000000
+    }
+  }
+}
