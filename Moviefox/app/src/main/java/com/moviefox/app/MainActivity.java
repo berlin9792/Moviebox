@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
@@ -140,22 +141,30 @@ public final class MainActivity extends Activity {
     }
 
     private void applySystemBarInsets() {
-        webView.setOnApplyWindowInsetsListener((view, insets) -> {
+        View content = findViewById(android.R.id.content);
+        content.setOnApplyWindowInsetsListener((view, insets) -> {
+            int leftInset;
             int topInset;
+            int rightInset;
             int bottomInset;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                topInset = insets.getInsets(
-                    WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()
-                ).top;
-                bottomInset = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                android.graphics.Insets safeInsets = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
+                );
+                leftInset = safeInsets.left;
+                topInset = safeInsets.top;
+                rightInset = safeInsets.right;
+                bottomInset = safeInsets.bottom;
             } else {
+                leftInset = insets.getSystemWindowInsetLeft();
                 topInset = insets.getSystemWindowInsetTop();
+                rightInset = insets.getSystemWindowInsetRight();
                 bottomInset = insets.getSystemWindowInsetBottom();
             }
-            view.setPadding(0, topInset, 0, bottomInset);
+            view.setPadding(leftInset, topInset, rightInset, bottomInset);
             return insets;
         });
-        webView.requestApplyInsets();
+        content.requestApplyInsets();
     }
 
     void startVoiceSearch() {
