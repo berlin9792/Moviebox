@@ -17,6 +17,7 @@
     WATCHLIST: "dh_watchlist_v1",
     RECENT_SEARCH: "dh_recent_search_v1",
     WEB_DOWNLOADS: "dh_web_downloads_v1",
+    WELCOME_ACKNOWLEDGED: "moviefox_welcome_acknowledged_v1",
   };
 
   const LOCALE_DIRS = {
@@ -168,6 +169,22 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (_) {}
+  }
+
+  function showFirstRunDialog() {
+    if (readStorage(STORE_KEYS.WELCOME_ACKNOWLEDGED, false)) return;
+    const overlay = $("welcomeOverlay");
+    const okButton = $("welcomeOkBtn");
+    if (!overlay || !okButton) return;
+
+    document.body.classList.add("dh-welcome-open");
+    overlay.classList.add("open");
+    okButton.focus();
+    okButton.addEventListener("click", () => {
+      writeStorage(STORE_KEYS.WELCOME_ACKNOWLEDGED, true);
+      overlay.classList.remove("open");
+      document.body.classList.remove("dh-welcome-open");
+    }, { once: true });
   }
 
   function showToast(message, duration = 2600) {
@@ -2882,6 +2899,7 @@
     detectAndroidBridge();
     initUserIdentity();
     bindWebVideoEvents();
+    showFirstRunDialog();
     window.setInterval(() => {
       if (state.isAndroidApp && state.activeView === "downloads") {
         syncNativeDownloads(true);

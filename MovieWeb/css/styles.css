@@ -1999,6 +1999,41 @@ img {
   animation: dhFadeIn 0.18s ease;
 }
 
+body.dh-welcome-open {
+  overflow: hidden;
+}
+
+.dh-welcome-overlay {
+  align-items: center;
+  padding: 24px;
+}
+
+.dh-welcome-dialog {
+  width: min(100%, 380px);
+  padding: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sheet);
+  text-align: center;
+}
+
+.dh-welcome-dialog h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.dh-welcome-dialog p {
+  margin: 12px 0 20px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+.dh-welcome-dialog .dh-btn {
+  min-width: 100px;
+}
+
 .dh-bottom-sheet {
   width: 100%;
   max-width: 620px;
