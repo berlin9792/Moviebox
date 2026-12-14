@@ -130,6 +130,7 @@
     nativeDownloads: [],
 
     pendingNativeResolvers: new Map(),
+    pendingApiRequests: new Map(),
   };
 
   const $ = (id) => document.getElementById(id);
@@ -267,15 +268,19 @@
     } catch (_) {}
   }
 
-  function syncNativeDownloads() {
+  function syncNativeDownloads(renderOnChange = false) {
     if (!hasBridge("getDownloadsJson")) return;
     try {
       const raw = window.DekhoHatkeBridge.getDownloadsJson();
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
+          const changed = JSON.stringify(parsed) !== JSON.stringify(state.nativeDownloads);
           state.nativeDownloads = parsed;
           updateDownloadBadge();
+          if (changed && renderOnChange && state.activeView === "downloads") {
+            renderDownloadsView(false);
+          }
         }
       }
     } catch (_) {}
@@ -318,6 +323,43 @@
     });
   }
 
+  function apiRequestViaAndroid(url, options, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const callId = generateUuid().slice(0, 12);
+      const timer = setTimeout(() => {
+        state.pendingApiRequests.delete(callId);
+        reject(new Error("Request timed out"));
+      }, timeoutMs);
+
+      state.pendingApiRequests.set(callId, {
+        resolve: (response) => {
+          clearTimeout(timer);
+          resolve(response);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      });
+
+      try {
+        window.DekhoHatkeBridge.apiRequest(
+          JSON.stringify({
+            callId,
+            url,
+            method: options.method || "GET",
+            headers: options.headers || {},
+            body: options.body || "",
+          })
+        );
+      } catch (error) {
+        clearTimeout(timer);
+        state.pendingApiRequests.delete(callId);
+        reject(error);
+      }
+    });
+  }
+
   /* -------------------- RESILIENT PER-USER API CLIENT -------------------- */
   async function apiFetch(url, options = {}, timeoutMs = 15000, retries = 1) {
     const headers = {
@@ -330,9 +372,28 @@
 
     let lastError = null;
     for (let attempt = 0; attempt <= retries; attempt++) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      let timer = null;
       try {
+        if (hasBridge("apiRequest")) {
+          const response = await apiRequestViaAndroid(url, { ...options, headers }, timeoutMs);
+          if (response.token && response.token !== state.userToken) {
+            state.userToken = response.token;
+            try { localStorage.setItem(STORE_KEYS.USER_TOKEN, response.token); } catch (_) {}
+          }
+          let data = {};
+          try {
+            data = response.body ? JSON.parse(response.body) : {};
+          } catch (_) {
+            throw new Error("Invalid JSON response");
+          }
+          if (response.status < 200 || response.status >= 300) {
+            throw new Error(data.error || `HTTP ${response.status}`);
+          }
+          return data;
+        }
+
+        const controller = new AbortController();
+        timer = setTimeout(() => controller.abort(), timeoutMs);
         const res = await fetch(url, { ...options, headers, signal: controller.signal });
         clearTimeout(timer);
 
@@ -346,7 +407,7 @@
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         return data;
       } catch (err) {
-        clearTimeout(timer);
+        if (timer) clearTimeout(timer);
         lastError = err && err.name === "AbortError" ? new Error("Request timed out") : err;
         if (attempt < retries) await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
       }
@@ -2439,7 +2500,8 @@
     badge.classList.toggle("hidden", activeCount <= 0);
   }
 
-  function renderDownloadsView() {
+  function renderDownloadsView(refreshRecommendations = true) {
+    if (state.isAndroidApp) syncNativeDownloads();
     const list = state.isAndroidApp
       ? state.nativeDownloads
       : readStorage(STORE_KEYS.WEB_DOWNLOADS, []);
@@ -2475,12 +2537,18 @@
             </div>
           </div>
         `;
-        el.querySelector("button").onclick = () => { if (dl.url) window.open(dl.url, "_blank"); };
+        el.querySelector("button").onclick = () => {
+          if (state.isAndroidApp && hasBridge("playDownloadedVideo")) {
+            window.DekhoHatkeBridge.playDownloadedVideo(String(dl.downloadId));
+          } else if (dl.url) {
+            window.open(dl.url, "_blank");
+          }
+        };
         container.appendChild(el);
       });
     }
 
-    if (!$("downloadsForYouGrid").children.length) refreshForYou();
+    if (refreshRecommendations && !$("downloadsForYouGrid").children.length) refreshForYou();
   }
 
   async function refreshForYou() {
@@ -2658,6 +2726,18 @@
 
   /* -------------------- NATIVE -> WEB CALLBACKS -------------------- */
   window.DekhoAppNative = {
+    onApiResponse(callId, payloadJson) {
+      const pending = state.pendingApiRequests.get(callId);
+      if (!pending) return;
+      state.pendingApiRequests.delete(callId);
+      try {
+        const parsed = typeof payloadJson === "string" ? JSON.parse(payloadJson) : payloadJson;
+        pending.resolve(parsed);
+      } catch (_) {
+        pending.reject(new Error("Invalid native API response"));
+      }
+    },
+
     handleBackPress() {
       if (state.dlSheetOpen) { closeDownloadSheet(); return true; }
       if ($("actorModal").classList.contains("open")) { closeActorModal(); return true; }
@@ -2754,6 +2834,11 @@
     detectAndroidBridge();
     initUserIdentity();
     bindWebVideoEvents();
+    window.setInterval(() => {
+      if (state.isAndroidApp && state.activeView === "downloads") {
+        syncNativeDownloads(true);
+      }
+    }, 1800);
     setupInfiniteScroll();
 
     const qs = new URLSearchParams(window.location.search);

@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">Moviefox</string>
     <string name="player_error">Unable to play this stream.</string>
+    <string name="web_load_error">Unable to load Moviefox. Check your connection and retry.</string>
+    <string name="api_load_error">Unable to load content. Please try again.</string>
+    <string name="voice_search_unavailable">Voice search is unavailable on this device.</string>
 </resources>

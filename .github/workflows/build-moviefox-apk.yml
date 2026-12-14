@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "Moviefox/**"
+      - "MovieWeb/**"
       - ".github/workflows/build-moviefox-apk.yml"
   workflow_dispatch:
 

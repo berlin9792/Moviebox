@@ -1,7 +1,12 @@
 package com.moviefox.app;
 
+import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -11,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.media3.common.util.UnstableApi;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -27,8 +33,9 @@ import okhttp3.Response;
 @UnstableApi
 public final class MoviefoxBridge {
     static final String BRIDGE_NAME = "DekhoHatkeBridge";
+    static final String API_ORIGIN = "https://dekhodev.dekhohatke.store";
     static final String API_PLAY_URL =
-        "https://dekhodev.dekhohatke.store/api/play";
+        API_ORIGIN + "/api/play";
     static final String USER_AGENT =
         "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 MoviefoxAndroid/1.0";
@@ -37,13 +44,21 @@ public final class MoviefoxBridge {
     private static final String TAG = "MoviefoxBridge";
 
     private final Context context;
+    private final WeakReference<MainActivity> activityRef;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final OkHttpClient httpClient = new OkHttpClient.Builder().build();
+    private final DownloadManager downloadManager;
+    private final SharedPreferences downloadPreferences;
     private WeakReference<WebView> webViewRef;
 
-    MoviefoxBridge(Context context, WebView webView) {
-        this.context = context.getApplicationContext();
+    MoviefoxBridge(MainActivity activity, WebView webView) {
+        this.context = activity.getApplicationContext();
+        this.activityRef = new WeakReference<>(activity);
+        this.downloadManager =
+            (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+        this.downloadPreferences =
+            context.getSharedPreferences("moviefox_downloads", Context.MODE_PRIVATE);
         webViewRef = new WeakReference<>(webView);
     }
 
@@ -52,6 +67,7 @@ public final class MoviefoxBridge {
     }
 
     void detach() {
+        activityRef.clear();
         webViewRef.clear();
         executor.shutdownNow();
     }
@@ -78,6 +94,77 @@ public final class MoviefoxBridge {
     @JavascriptInterface
     public void fetchStreamsNative(String requestJson) {
         executor.execute(() -> fetchStreams(requestJson));
+    }
+
+    @JavascriptInterface
+    public void apiRequest(String requestJson) {
+        executor.execute(() -> performApiRequest(requestJson));
+    }
+
+    private void performApiRequest(String requestJson) {
+        String callId = "";
+        try {
+            JSONObject request = new JSONObject(requestJson);
+            callId = request.optString("callId", "");
+            String path = request.optString("url", "");
+            if (!path.startsWith("/api/") || path.contains("..")) {
+                throw new IllegalArgumentException("Only application API routes are allowed");
+            }
+
+            String method = request.optString("method", "GET").toUpperCase();
+            if (!"GET".equals(method) && !"POST".equals(method)) {
+                throw new IllegalArgumentException("Unsupported API method");
+            }
+
+            Request.Builder requestBuilder = new Request.Builder()
+                .url(API_ORIGIN + path)
+                .header("Accept", "application/json")
+                .header("User-Agent", USER_AGENT);
+            JSONObject headers = request.optJSONObject("headers");
+            if (headers != null) {
+                JSONArray names = headers.names();
+                if (names != null) {
+                    for (int i = 0; i < names.length(); i++) {
+                        String name = names.optString(i);
+                        if (
+                            "accept-language".equalsIgnoreCase(name) ||
+                            "authorization".equalsIgnoreCase(name) ||
+                            "content-type".equalsIgnoreCase(name) ||
+                            "x-user-aid".equalsIgnoreCase(name) ||
+                            "x-user-lang".equalsIgnoreCase(name) ||
+                            "x-user-token".equalsIgnoreCase(name)
+                        ) {
+                            requestBuilder.header(name, headers.optString(name));
+                        }
+                    }
+                }
+            }
+
+            if ("POST".equals(method)) {
+                requestBuilder.post(RequestBody.create(request.optString("body", ""), JSON));
+            } else {
+                requestBuilder.get();
+            }
+
+            try (Response response = httpClient.newCall(requestBuilder.build()).execute()) {
+                JSONObject result = new JSONObject();
+                result.put("status", response.code());
+                result.put("body", response.body() == null ? "" : response.body().string());
+                result.put("token", response.header("X-User-Token", ""));
+                notifyApiResponse(callId, result.toString());
+            }
+        } catch (Exception error) {
+            Log.e(TAG, "Native API request failed", error);
+            JSONObject result = new JSONObject();
+            try {
+                result.put("status", 502);
+                result.put("body", new JSONObject().put("error", error.getMessage()).toString());
+                result.put("token", "");
+            } catch (Exception jsonError) {
+                Log.e(TAG, "Unable to serialize API error", jsonError);
+            }
+            notifyApiResponse(callId, result.toString());
+        }
     }
 
     private void fetchStreams(String requestJson) {
@@ -128,9 +215,192 @@ public final class MoviefoxBridge {
         mainHandler.post(() -> evaluateJs(script));
     }
 
+    private void notifyApiResponse(String callId, String payloadJson) {
+        String script =
+            "window.DekhoAppNative && window.DekhoAppNative.onApiResponse(" +
+            JSONObject.quote(callId) + "," + JSONObject.quote(payloadJson) + ");";
+        mainHandler.post(() -> evaluateJs(script));
+    }
+
     @JavascriptInterface
     public String getDownloadsJson() {
-        return "[]";
+        JSONArray downloads = new JSONArray();
+        for (String key : downloadPreferences.getAll().keySet()) {
+            try {
+                long id = Long.parseLong(key);
+                JSONObject metadata = new JSONObject(
+                    downloadPreferences.getString(key, "{}")
+                );
+                DownloadManager.Query query = new DownloadManager.Query().setFilterById(id);
+                try (Cursor cursor = downloadManager.query(query)) {
+                    if (cursor == null || !cursor.moveToFirst()) {
+                        continue;
+                    }
+                    int status = cursor.getInt(
+                        cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)
+                    );
+                    long total = cursor.getLong(
+                        cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+                    );
+                    long downloaded = cursor.getLong(
+                        cursor.getColumnIndexOrThrow(
+                            DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR
+                        )
+                    );
+                    String statusLabel = downloadStatusLabel(status);
+                    int progress = total > 0
+                        ? (int) Math.min(100, downloaded * 100 / total)
+                        : (status == DownloadManager.STATUS_SUCCESSFUL ? 100 : 0);
+
+                    JSONObject entry = new JSONObject(metadata.toString());
+                    entry.put("downloadId", Long.toString(id));
+                    entry.put("status", statusLabel);
+                    entry.put("progress", progress);
+                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                        Uri localUri = downloadManager.getUriForDownloadedFile(id);
+                        entry.put("url", localUri == null ? "" : localUri.toString());
+                    } else {
+                        entry.put("url", "");
+                    }
+                    downloads.put(entry);
+                }
+            } catch (Exception error) {
+                Log.e(TAG, "Unable to read a download entry: " + key, error);
+            }
+        }
+        return downloads.toString();
+    }
+
+    private String downloadStatusLabel(int status) {
+        switch (status) {
+            case DownloadManager.STATUS_PENDING:
+                return "queued";
+            case DownloadManager.STATUS_RUNNING:
+                return "downloading";
+            case DownloadManager.STATUS_PAUSED:
+                return "paused";
+            case DownloadManager.STATUS_SUCCESSFUL:
+                return "completed";
+            case DownloadManager.STATUS_FAILED:
+                return "failed";
+            default:
+                return "queued";
+        }
+    }
+
+    @JavascriptInterface
+    public void startDownload(String payloadJson) {
+        try {
+            JSONObject payload = new JSONObject(payloadJson);
+            String type = payload.optString("streamType", "MP4").toUpperCase();
+            if (!"MP4".equals(type)) {
+                showToast("Choose an MP4 stream for offline download");
+                return;
+            }
+
+            String url = firstNonEmpty(
+                payload.optString("directUrl", ""),
+                payload.optString("direct_url", ""),
+                payload.optString("url", "")
+            );
+            Uri streamUri = Uri.parse(url);
+            if (!"https".equalsIgnoreCase(streamUri.getScheme()) || streamUri.getHost() == null) {
+                throw new IllegalArgumentException("Invalid download URL");
+            }
+
+            String fileName = payload.optString("fileName", "Moviefox_video.mp4")
+                .replaceAll("[^A-Za-z0-9._ -]", "_")
+                .trim();
+            if (fileName.isEmpty()) {
+                fileName = "Moviefox_video.mp4";
+            }
+            if (!fileName.toLowerCase().endsWith(".mp4")) {
+                fileName += ".mp4";
+            }
+
+            DownloadManager.Request request = new DownloadManager.Request(streamUri)
+                .setTitle(payload.optString("title", "Moviefox video"))
+                .setDescription(payload.optString("qualityLabel", "Video download"))
+                .setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(false)
+                .setDestinationInExternalFilesDir(
+                    context,
+                    Environment.DIRECTORY_MOVIES,
+                    "Moviefox/" + fileName
+                );
+
+            JSONObject headers = payload.optJSONObject("headers");
+            if (headers != null) {
+                JSONArray names = headers.names();
+                if (names != null) {
+                    for (int i = 0; i < names.length(); i++) {
+                        String name = names.optString(i);
+                        String value = headers.optString(name);
+                        if (!name.isEmpty() && !value.isEmpty()) {
+                            request.addRequestHeader(name, value);
+                        }
+                    }
+                }
+            }
+
+            long id = downloadManager.enqueue(request);
+            JSONObject metadata = new JSONObject();
+            metadata.put("title", payload.optString("title", "Video"));
+            metadata.put("posterUrl", payload.optString("posterUrl", ""));
+            metadata.put("qualityLabel", payload.optString("qualityLabel", "MP4"));
+            downloadPreferences.edit().putString(Long.toString(id), metadata.toString()).apply();
+            notifyDownloadStatusUpdate();
+        } catch (Exception error) {
+            Log.e(TAG, "Unable to start download", error);
+            showToast("Unable to start download: " + error.getMessage());
+        }
+    }
+
+    @JavascriptInterface
+    public void playDownloadedVideo(String downloadId) {
+        try {
+            long id = Long.parseLong(downloadId);
+            Uri localUri = downloadManager.getUriForDownloadedFile(id);
+            if (localUri == null) {
+                showToast("This download is not ready to play");
+                return;
+            }
+
+            JSONObject stream = new JSONObject();
+            stream.put("url", localUri.toString());
+            stream.put("type", "MP4");
+            JSONArray streams = new JSONArray().put(stream);
+            JSONObject payload = new JSONObject();
+            payload.put("streams", streams);
+            payload.put("selectedStreamIndex", 0);
+            Intent intent = new Intent(context, PlayerActivity.class);
+            intent.putExtra(PlayerActivity.EXTRA_PAYLOAD_JSON, payload.toString());
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (Exception error) {
+            Log.e(TAG, "Unable to open downloaded video", error);
+            showToast("Unable to play this download");
+        }
+    }
+
+    private String firstNonEmpty(String... values) {
+        for (String value : values) {
+            if (value != null && !value.trim().isEmpty()) {
+                return value.trim();
+            }
+        }
+        return "";
+    }
+
+    private void notifyDownloadStatusUpdate() {
+        String downloadsJson = getDownloadsJson();
+        String script =
+            "window.DekhoAppNative && window.DekhoAppNative.onDownloadStatusUpdate(" +
+            JSONObject.quote(downloadsJson) + ");";
+        mainHandler.post(() -> evaluateJs(script));
     }
 
     @JavascriptInterface
@@ -172,7 +442,21 @@ public final class MoviefoxBridge {
 
     @JavascriptInterface
     public void startVoiceSearch() {
-        showToast("Voice search is not configured in this build");
+        mainHandler.post(() -> {
+            MainActivity activity = activityRef.get();
+            if (activity != null && !activity.isFinishing()) {
+                activity.startVoiceSearch();
+            } else {
+                showToast("Voice search is unavailable");
+            }
+        });
+    }
+
+    void onVoiceSearchResult(String query) {
+        String script =
+            "window.DekhoAppNative && window.DekhoAppNative.onVoiceSearchResult(" +
+            JSONObject.quote(query) + ");";
+        mainHandler.post(() -> evaluateJs(script));
     }
 
     private void evaluateJs(String script) {

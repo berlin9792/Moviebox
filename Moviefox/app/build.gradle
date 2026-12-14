@@ -27,7 +27,26 @@ android {
     }
 }
 
+def movieWebSource = rootProject.file("../MovieWeb")
+def generatedMovieWebAssets = layout.buildDirectory.dir("generated/movieWebAssets")
+
+android.sourceSets.main.assets.srcDir(generatedMovieWebAssets)
+
+tasks.register("copyMovieWebAssets", Copy) {
+    from(movieWebSource) {
+        include "index.html"
+        include "css/**"
+        include "js/**"
+    }
+    into(generatedMovieWebAssets.map { it.dir("movieweb") })
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyMovieWebAssets")
+}
+
 dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
     implementation "androidx.media3:media3-exoplayer:1.5.1"
     implementation "androidx.media3:media3-exoplayer-dash:1.5.1"
     implementation "androidx.media3:media3-exoplayer-hls:1.5.1"

@@ -1,7 +1,8 @@
 # Moviefox
 
-Moviefox is an Android WebView APK that loads the Moviefox/Moviebox HTML workflow,
-uses native Android stream headers, and plays MP4/DASH/HLS streams with Media3/ExoPlayer.
+Moviefox is an Android WebView APK that bundles the `MovieWeb` interface, proxies its
+application API calls through the native Android bridge, and plays MP4/DASH/HLS streams
+with Media3/ExoPlayer.
 
 ## Build locally
 
@@ -18,17 +19,24 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ## GitHub Actions
 
-The workflow `.github/workflows/build-moviefox-apk.yml` builds the debug APK on:
+The workflow `.github/workflows/build-moviefox-apk.yml` builds the debug APK when these
+paths change on `main`, or on manual `workflow_dispatch`:
 
-- pushes to `main` that change `Moviefox/**`
+- `Moviefox/**`
+- `MovieWeb/**`
+- `.github/workflows/build-moviefox-apk.yml`
 - manual `workflow_dispatch`
 
 The APK is uploaded as a GitHub Actions artifact.
 
 ## Runtime behavior
 
-- `MainActivity` loads the remote HTML application in a configured WebView.
+- `MainActivity` loads the bundled `MovieWeb` HTML application from `MovieWeb/`.
+- The WebView asset loader serves the bundled UI; `/api/*` resource requests and bridge
+  API requests are forwarded to the configured MovieBox API origin.
 - `MoviefoxBridge` exposes `DekhoHatkeBridge` to JavaScript.
+- Catalog API requests are made natively so the bundled UI does not depend on a local
+  Node.js proxy or browser CORS behavior.
 - `fetchStreamsNative()` sends `/api/play` requests with native headers.
 - `playVideo()` starts `PlayerActivity`.
 - `PlayerActivity` applies stream headers and uses Media3:
@@ -36,5 +44,10 @@ The APK is uploaded as a GitHub Actions artifact.
   - DASH -> `DashMediaSource`
   - HLS -> `HlsMediaSource`
 - Subtitles are added to the Media3 `MediaItem`.
+- Voice search uses the Android speech recognizer and sends the transcript back to the UI.
+- Picture-in-picture is available while a stream is playing.
+- MP4 downloads are stored in the app's Movies directory and can be played offline.
+  DASH/HLS downloads are not supported by the current DownloadManager implementation.
 
-The app requires network access for the HTML page, API, posters, and media CDN.
+The UI is bundled in the APK. Network access is required for catalog data, posters, and
+online playback.

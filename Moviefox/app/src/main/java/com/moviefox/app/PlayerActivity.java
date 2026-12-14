@@ -1,8 +1,11 @@
 package com.moviefox.app;
 
 import android.app.Activity;
+import android.app.PictureInPictureParams;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Rational;
 import android.view.WindowManager;
 import android.widget.Toast;
 
@@ -11,6 +14,8 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.okhttp.OkHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.dash.DashMediaSource;
@@ -64,15 +69,21 @@ public final class PlayerActivity extends Activity {
             }
 
             Map<String, String> headers = readHeaders(stream.optJSONObject("headers"));
-            OkHttpClient okHttpClient = new OkHttpClient.Builder()
-                .connectTimeout(8, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
-                .writeTimeout(15, TimeUnit.SECONDS)
-                .build();
-            OkHttpDataSource.Factory dataSourceFactory =
-                new OkHttpDataSource.Factory(okHttpClient);
-            if (!headers.isEmpty()) {
-                dataSourceFactory.setDefaultRequestProperties(headers);
+            DataSource.Factory dataSourceFactory;
+            if ("content".equalsIgnoreCase(Uri.parse(url).getScheme())) {
+                dataSourceFactory = new DefaultDataSource.Factory(this);
+            } else {
+                OkHttpClient okHttpClient = new OkHttpClient.Builder()
+                    .connectTimeout(8, TimeUnit.SECONDS)
+                    .readTimeout(15, TimeUnit.SECONDS)
+                    .writeTimeout(15, TimeUnit.SECONDS)
+                    .build();
+                OkHttpDataSource.Factory httpDataSourceFactory =
+                    new OkHttpDataSource.Factory(okHttpClient);
+                if (!headers.isEmpty()) {
+                    httpDataSourceFactory.setDefaultRequestProperties(headers);
+                }
+                dataSourceFactory = httpDataSourceFactory;
             }
 
             MediaItem.Builder itemBuilder = new MediaItem.Builder()
@@ -199,10 +210,25 @@ public final class PlayerActivity extends Activity {
 
     @Override
     protected void onStop() {
-        if (exoPlayer != null) {
+        if (exoPlayer != null && !isInPictureInPictureMode()) {
             exoPlayer.pause();
         }
         super.onStop();
+    }
+
+    @Override
+    public void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            exoPlayer != null &&
+            exoPlayer.isPlaying()
+        ) {
+            PictureInPictureParams params = new PictureInPictureParams.Builder()
+                .setAspectRatio(new Rational(16, 9))
+                .build();
+            enterPictureInPictureMode(params);
+        }
     }
 
     @Override

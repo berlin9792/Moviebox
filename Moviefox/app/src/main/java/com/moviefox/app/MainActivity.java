@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -12,17 +13,32 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.media3.common.util.UnstableApi;
+import androidx.webkit.WebViewAssetLoader;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 @UnstableApi
 public final class MainActivity extends Activity {
+    private static final int REQUEST_VOICE_SEARCH = 4319;
     static final String START_URL =
-        "https://dekhodev.dekhohatke.store/?app=android&nativeNav=1";
+        "https://appassets.androidplatform.net/assets/movieweb/index.html?app=android&nativeNav=1";
     static final String USER_AGENT =
         "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 MoviefoxAndroid/1.0";
 
     private WebView webView;
     private MoviefoxBridge bridge;
+    private final OkHttpClient apiClient = new OkHttpClient();
+    private WebViewAssetLoader assetLoader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,6 +46,9 @@ public final class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         webView = findViewById(R.id.web_view);
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
         configureWebView();
 
         bridge = new MoviefoxBridge(this, webView);
@@ -61,9 +80,34 @@ public final class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                Uri uri = Uri.parse(url);
-                if ("dekhodev.dekhohatke.store".equals(uri.getHost())) {
+            public android.webkit.WebResourceResponse shouldInterceptRequest(
+                WebView view,
+                android.webkit.WebResourceRequest request
+            ) {
+                Uri uri = request.getUrl();
+                android.webkit.WebResourceResponse assetResponse =
+                    assetLoader.shouldInterceptRequest(uri);
+                if (assetResponse != null) {
+                    return assetResponse;
+                }
+                if (
+                    "appassets.androidplatform.net".equals(uri.getHost()) &&
+                    uri.getPath() != null &&
+                    uri.getPath().startsWith("/api/") &&
+                    "GET".equalsIgnoreCase(request.getMethod())
+                ) {
+                    return proxyApiResource(uri);
+                }
+                return null;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                WebView view,
+                android.webkit.WebResourceRequest request
+            ) {
+                Uri uri = request.getUrl();
+                if ("appassets.androidplatform.net".equals(uri.getHost())) {
                     return false;
                 }
                 Intent intent = new Intent(Intent.ACTION_VIEW, uri);
@@ -78,13 +122,95 @@ public final class MainActivity extends Activity {
             @Override
             public void onReceivedError(
                 WebView view,
-                int errorCode,
-                String description,
-                String failingUrl
+                android.webkit.WebResourceRequest request,
+                android.webkit.WebResourceError error
             ) {
-                Toast.makeText(MainActivity.this, description, Toast.LENGTH_SHORT).show();
+                if (request.isForMainFrame()) {
+                    Toast.makeText(
+                        MainActivity.this,
+                        R.string.web_load_error,
+                        Toast.LENGTH_LONG
+                    ).show();
+                }
             }
         });
+    }
+
+    void startVoiceSearch() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+        );
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Search for a movie or series");
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            startActivityForResult(intent, REQUEST_VOICE_SEARCH);
+        } catch (android.content.ActivityNotFoundException error) {
+            Toast.makeText(this, R.string.voice_search_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_VOICE_SEARCH || resultCode != RESULT_OK || data == null) {
+            return;
+        }
+        ArrayList<String> results =
+            data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (results != null && !results.isEmpty() && bridge != null) {
+            bridge.onVoiceSearchResult(results.get(0));
+        }
+    }
+
+    private android.webkit.WebResourceResponse proxyApiResource(Uri uri) {
+        String pathAndQuery = uri.getEncodedPath();
+        if (uri.getEncodedQuery() != null) {
+            pathAndQuery += "?" + uri.getEncodedQuery();
+        }
+
+        Request request = new Request.Builder()
+            .url(MoviefoxBridge.API_ORIGIN + pathAndQuery)
+            .header("Accept", "*/*")
+            .header("User-Agent", USER_AGENT)
+            .build();
+
+        try (Response response = apiClient.newCall(request).execute()) {
+            byte[] body = response.body() == null
+                ? new byte[0]
+                : response.body().bytes();
+            String contentType = response.header("Content-Type", "application/octet-stream");
+            String mimeType = contentType.split(";", 2)[0].trim();
+            String encoding = contentType.contains("charset=")
+                ? contentType.substring(contentType.indexOf("charset=") + 8).trim()
+                : null;
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Cache-Control", response.header("Cache-Control", "no-store"));
+            headers.put("Access-Control-Allow-Origin", "*");
+            return new android.webkit.WebResourceResponse(
+                mimeType,
+                encoding,
+                response.code(),
+                response.message().isEmpty() ? "OK" : response.message(),
+                headers,
+                new ByteArrayInputStream(body)
+            );
+        } catch (IOException error) {
+            runOnUiThread(() ->
+                Toast.makeText(this, R.string.api_load_error, Toast.LENGTH_SHORT).show()
+            );
+            return new android.webkit.WebResourceResponse(
+                "application/json",
+                "UTF-8",
+                502,
+                "Bad Gateway",
+                new HashMap<>(),
+                new ByteArrayInputStream(
+                    "{\"error\":\"API request failed\"}".getBytes(StandardCharsets.UTF_8)
+                )
+            );
+        }
     }
 
     @Override
