@@ -6,3 +6,6 @@ local.properties
 .gradle/
 build/
 local.properties
+
+node_modules/
+dist/
