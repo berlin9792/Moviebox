@@ -67,10 +67,10 @@ public final class MoviefoxDownloadService extends Service {
         }
 
         String id = ID_PREFIX + UUID.randomUUID();
-        String requestedName = payload.optString("fileName", "Moviefox_video.mp4")
+        String requestedName = payload.optString("fileName", "MovieFox_video.mp4")
             .replaceAll("[^A-Za-z0-9._ -]", "_")
             .trim();
-        if (requestedName.isEmpty()) requestedName = "Moviefox_video.mp4";
+        if (requestedName.isEmpty()) requestedName = "MovieFox_video.mp4";
         if (!requestedName.toLowerCase().endsWith(".mp4")) requestedName += ".mp4";
 
         JSONObject record = new JSONObject();
@@ -484,10 +484,10 @@ public final class MoviefoxDownloadService extends Service {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationChannel channel = new NotificationChannel(
             CHANNEL_ID,
-            "Moviefox downloads",
+            "MovieFox downloads",
             NotificationManager.IMPORTANCE_LOW
         );
-        channel.setDescription("Shows progress for Moviefox video downloads");
+        channel.setDescription("Shows progress for MovieFox video downloads");
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(channel);
     }
@@ -505,7 +505,7 @@ public final class MoviefoxDownloadService extends Service {
             : new Notification.Builder(this);
         builder
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Moviefox downloads")
+            .setContentTitle("MovieFox downloads")
             .setContentText(title)
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setOngoing(true)
@@ -599,7 +599,7 @@ public final class MoviefoxDownloadService extends Service {
     private static File completedFile(Context context, JSONObject record) {
         return new File(
             downloadDirectory(context),
-            record.optString("fileName", "Moviefox_video.mp4")
+            record.optString("fileName", "MovieFox_video.mp4")
         );
     }
 

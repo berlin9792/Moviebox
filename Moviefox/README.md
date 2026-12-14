@@ -1,6 +1,6 @@
-# Moviefox
+# MovieFox
 
-Moviefox is an Android WebView APK that bundles the `MovieWeb` interface, proxies its
+MovieFox is an Android WebView APK that bundles the `MovieWeb` interface, proxies its
 application API calls through the native Android bridge, and plays MP4/DASH/HLS streams
 with Media3/ExoPlayer.
 

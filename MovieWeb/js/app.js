@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Dekho Hatke — Production SPA Controller v2
+   MovieFox — Production SPA Controller v2
    - Manual quality selection (no forced autoplay on click)
    - Horizontal quality/dub/subtitle strips
    - Native Android on-device stream resolver + Vercel fallback
@@ -262,7 +262,7 @@
         JSON.stringify({
           activeView: state.activeView,
           canGoBack,
-          title: state.currentItem ? state.currentItem.title : "Dekho Hatke",
+          title: state.currentItem ? state.currentItem.title : "MovieFox",
         })
       );
     } catch (_) {}
@@ -1352,7 +1352,7 @@
     const grid = $("searchResultsGrid");
     const moreBtn = $("searchLoadMoreBtn");
     if (!append) {
-      grid.innerHTML = '<div class="dh-center-msg">Searching Dekho Hatke...</div>';
+      grid.innerHTML = '<div class="dh-center-msg">Searching MovieFox...</div>';
       $("searchLoadMoreWrap").classList.add("hidden");
     } else if (moreBtn) {
       moreBtn.innerHTML = '<span class="dh-inf-spinner">Loading more results...</span>';
@@ -1493,7 +1493,7 @@
   }
 
   function renderDetailHeader(item) {
-    $("detailTopTitle").textContent = item.title || "Dekho Hatke";
+    $("detailTopTitle").textContent = item.title || "MovieFox";
     $("detailTitle").textContent = item.title || "Untitled";
 
     const poster = item.coverUrl || "";
@@ -1834,7 +1834,7 @@
     return {
       subjectId: state.currentItem.subjectId,
       detailPath: state.currentItem.detailPath || "",
-      title: state.currentItem.title || "Dekho Hatke Video",
+      title: state.currentItem.title || "MovieFox Video",
       posterUrl: state.currentItem.coverUrl || "",
       backdropUrl: state.currentItem.backdropUrl || state.currentItem.coverUrl || "",
       description: state.currentItem.description || "",
@@ -1960,7 +1960,7 @@
         video.play().catch(() => setStreamStatus(`${opt.label} ready — tap Play.`));
       });
       state.dashPlayer.on(window.dashjs.MediaPlayer.events.ERROR, () => {
-        setStreamStatus("DASH playback blocked in browser. Pick MP4 or open in Dekho Hatke App.");
+        setStreamStatus("DASH playback blocked in browser. Pick MP4 or open in MovieFox.");
       });
       state.dashPlayer.initialize(video, sourceUrl, true);
     }
@@ -2231,7 +2231,7 @@
     const epTag = state.currentSe > 0 ? ` • S${state.currentSe}E${state.currentEp}` : "";
     $("dlSheetTitle").textContent = `Download: ${state.currentItem.title}${epTag}`;
     $("dlSheetSubtitle").textContent = state.isAndroidApp
-      ? "Saves directly to /DekhoHatke/ • Watch partial downloads offline"
+      ? "Saves in MovieFox • Watch partial downloads offline"
       : "Direct CDN download";
 
     const seriesBox = $("dlSheetSeriesBox");
@@ -2334,7 +2334,7 @@
       ? state.currentSubtitles.filter((s) => state.dlSelectedSubUrls.has(s.url))
       : [];
 
-    const safeTitle = (state.currentItem.title || "DekhoHatke_Video").replace(/[\\/:*?"<>|]/g, "_").trim();
+    const safeTitle = (state.currentItem.title || "MovieFox_Video").replace(/[\\/:*?"<>|]/g, "_").trim();
 
     if (hasBridge("startDownload")) {
       const episodesToQueue = state.dlBatchMode
@@ -2344,8 +2344,8 @@
       closeDownloadSheet();
       showToast(
         episodesToQueue.length > 1
-          ? `Queueing ${episodesToQueue.length} episodes to /DekhoHatke/...`
-          : `Starting download to /DekhoHatke/...`
+          ? `Queueing ${episodesToQueue.length} MovieFox downloads`
+          : "Starting MovieFox download"
       );
 
       for (const epNum of episodesToQueue) {
@@ -2410,7 +2410,7 @@
           detailPath: state.currentItem.detailPath || "",
           title: state.currentItem.title || "Video",
           fileName: `${safeTitle}${epSuffix}${qSuffix}.mp4`,
-          folderName: "DekhoHatke",
+          folderName: "MovieFox",
           posterUrl: state.currentItem.coverUrl || "",
           subjectType: state.currentItem.subjectType || 1,
           se: state.currentSe,
@@ -2525,7 +2525,7 @@
       container.innerHTML = `
         <div class="dh-empty-box">
           <p class="dh-empty-title">Your downloads will show up here</p>
-          <p class="dh-empty-sub">Downloaded videos &amp; subtitles are saved offline in your DekhoHatke folder.</p>
+          <p class="dh-empty-sub">Downloaded videos &amp; subtitles are saved in MovieFox for offline playback.</p>
           <button type="button" class="dh-btn dh-btn-surface" onclick="DekhoApp.navigate('home')">Find more free sources</button>
         </div>`;
     } else {
@@ -2758,9 +2758,9 @@
 
   function shareCurrentItem() {
     if (!state.currentItem) return;
-    const title = state.currentItem.title || "Dekho Hatke";
+    const title = state.currentItem.title || "MovieFox";
     const shareUrl = `${window.location.origin}/?id=${encodeURIComponent(state.currentItem.subjectId)}&path=${encodeURIComponent(state.currentItem.detailPath || "")}`;
-    const text = `Watch ${title} on Dekho Hatke`;
+    const text = `Watch ${title} on MovieFox`;
     if (hasBridge("shareContent")) return window.DekhoHatkeBridge.shareContent(title, text, shareUrl);
     if (navigator.share) return navigator.share({ title, text, url: shareUrl }).catch(() => {});
     if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).then(() => showToast("Link copied!"));
