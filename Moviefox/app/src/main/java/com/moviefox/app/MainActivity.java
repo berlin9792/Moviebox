@@ -3,8 +3,10 @@ package com.moviefox.app;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -50,6 +52,7 @@ public final class MainActivity extends Activity {
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
             .build();
         configureWebView();
+        applySystemBarInsets();
 
         bridge = new MoviefoxBridge(this, webView);
         webView.addJavascriptInterface(bridge, MoviefoxBridge.BRIDGE_NAME);
@@ -134,6 +137,25 @@ public final class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    private void applySystemBarInsets() {
+        webView.setOnApplyWindowInsetsListener((view, insets) -> {
+            int topInset;
+            int bottomInset;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                topInset = insets.getInsets(
+                    WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()
+                ).top;
+                bottomInset = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+            } else {
+                topInset = insets.getSystemWindowInsetTop();
+                bottomInset = insets.getSystemWindowInsetBottom();
+            }
+            view.setPadding(0, topInset, 0, bottomInset);
+            return insets;
+        });
+        webView.requestApplyInsets();
     }
 
     void startVoiceSearch() {
