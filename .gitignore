@@ -2,6 +2,7 @@
 .gradle/
 build/
 local.properties
+Moviefox/app/google-services.json
 
 .gradle/
 build/

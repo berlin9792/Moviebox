@@ -5,4 +5,6 @@
     <string name="web_load_error">Unable to load MovieFox. Check your connection and retry.</string>
     <string name="api_load_error">Unable to load content. Please try again.</string>
     <string name="voice_search_unavailable">Voice search is unavailable on this device.</string>
+    <string name="maintenance_notification_channel_id">moviefox_maintenance</string>
+    <string name="maintenance_notification_channel_name">MovieFox updates</string>
 </resources>

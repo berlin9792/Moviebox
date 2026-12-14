@@ -29,6 +29,23 @@ paths change on `main`, or on manual `workflow_dispatch`:
 
 The APK is uploaded as a GitHub Actions artifact.
 
+### Firebase configuration
+
+- Register the Android app in Firebase with package name `com.moviefox.app`.
+- Keep `google-services.json` at `app/google-services.json` for local builds. This file
+  is git-ignored and must not be committed.
+- For GitHub Actions, add a repository Actions secret named
+  `MOVIEFOX_GOOGLE_SERVICES_JSON` containing the complete JSON file contents. The
+  workflow writes it into the app directory before building.
+- Analytics and Crashlytics initialize with the Firebase app. On Android 13+, notification
+  permission is requested after the first-run welcome dialog is accepted.
+- Remote Config keys: `maintenance_mode` (Boolean, default `false`) and
+  `maintenance_message` (String). Enabling maintenance blocks the app UI.
+- The app subscribes to the FCM topic `moviefox_maintenance`. Send a notification to
+  this topic from Firebase Console to notify users; changing Remote Config alone does
+  not send a push notification.
+- Movie downloads remain on-device in app-specific storage; Firebase Storage is not used.
+
 ## Runtime behavior
 
 - `MainActivity` loads the bundled `MovieWeb` HTML application from `MovieWeb/`.

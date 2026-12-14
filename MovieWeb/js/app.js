@@ -184,6 +184,9 @@
       writeStorage(STORE_KEYS.WELCOME_ACKNOWLEDGED, true);
       overlay.classList.remove("open");
       document.body.classList.remove("dh-welcome-open");
+      if (hasBridge("requestNotificationPermission")) {
+        window.DekhoHatkeBridge.requestNotificationPermission();
+      }
     }, { once: true });
   }
 
@@ -2791,6 +2794,16 @@
 
   /* -------------------- NATIVE -> WEB CALLBACKS -------------------- */
   window.DekhoAppNative = {
+    onMaintenanceState(enabled, message) {
+      const overlay = $("maintenanceOverlay");
+      const messageEl = $("maintenanceMessage");
+      if (!overlay || !messageEl) return;
+      const isEnabled = Boolean(enabled);
+      messageEl.textContent = String(message || "MovieFox is temporarily unavailable. Please try again soon.");
+      overlay.classList.toggle("hidden", !isEnabled);
+      document.body.classList.toggle("dh-maintenance-active", isEnabled);
+    },
+
     onApiResponse(callId, payloadJson) {
       const pending = state.pendingApiRequests.get(callId);
       if (!pending) return;
@@ -2899,7 +2912,11 @@
     detectAndroidBridge();
     initUserIdentity();
     bindWebVideoEvents();
+    const welcomeWasAcknowledged = readStorage(STORE_KEYS.WELCOME_ACKNOWLEDGED, false);
     showFirstRunDialog();
+    if (welcomeWasAcknowledged && hasBridge("requestNotificationPermission")) {
+      window.DekhoHatkeBridge.requestNotificationPermission();
+    }
     window.setInterval(() => {
       if (state.isAndroidApp && state.activeView === "downloads") {
         syncNativeDownloads(true);

@@ -453,6 +453,16 @@ public final class MoviefoxBridge {
         });
     }
 
+    @JavascriptInterface
+    public void requestNotificationPermission() {
+        mainHandler.post(() -> {
+            MainActivity activity = activityRef.get();
+            if (activity != null && !activity.isFinishing()) {
+                activity.requestNotificationPermission();
+            }
+        });
+    }
+
     void onVoiceSearchResult(String query) {
         String script =
             "window.DekhoAppNative && window.DekhoAppNative.onVoiceSearchResult(" +

@@ -35,6 +35,16 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Configure Firebase
+        env:
+          FIREBASE_CONFIG_JSON: ${{ secrets.MOVIEFOX_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$FIREBASE_CONFIG_JSON" ]; then
+            echo "Missing MOVIEFOX_GOOGLE_SERVICES_JSON repository secret." >&2
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_CONFIG_JSON" > Moviefox/app/google-services.json
+
       - name: Build debug APK
         working-directory: Moviefox
         run: ./gradlew :app:assembleDebug --stacktrace

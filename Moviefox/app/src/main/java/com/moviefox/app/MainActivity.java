@@ -1,11 +1,14 @@
 package com.moviefox.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
@@ -18,12 +21,25 @@ import android.widget.Toast;
 import androidx.media3.common.util.UnstableApi;
 import androidx.webkit.WebViewAssetLoader;
 
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
+import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.firebase.remoteconfig.ConfigUpdate;
+import com.google.firebase.remoteconfig.ConfigUpdateListener;
+import com.google.firebase.remoteconfig.ConfigUpdateListenerRegistration;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+
+import org.json.JSONObject;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -32,6 +48,8 @@ import okhttp3.Response;
 @UnstableApi
 public final class MainActivity extends Activity {
     private static final int REQUEST_VOICE_SEARCH = 4319;
+    private static final int REQUEST_POST_NOTIFICATIONS = 4320;
+    private static final String TAG = "MoviefoxFirebase";
     static final String START_URL =
         "https://appassets.androidplatform.net/assets/movieweb/index.html?app=android";
     static final String USER_AGENT =
@@ -42,6 +60,10 @@ public final class MainActivity extends Activity {
     private MoviefoxBridge bridge;
     private final OkHttpClient apiClient = new OkHttpClient();
     private WebViewAssetLoader assetLoader;
+    private FirebaseRemoteConfig remoteConfig;
+    private ConfigUpdateListenerRegistration remoteConfigListener;
+    private boolean webPageReady;
+    private boolean remoteConfigReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +80,7 @@ public final class MainActivity extends Activity {
         bridge = new MoviefoxBridge(this, webView);
         webView.addJavascriptInterface(bridge, MoviefoxBridge.BRIDGE_NAME);
         bridge.attachWebView(webView);
+        initializeFirebase();
         webView.loadUrl(START_URL);
     }
 
@@ -83,6 +106,15 @@ public final class MainActivity extends Activity {
 
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (url.startsWith(START_URL.substring(0, START_URL.indexOf('?')))) {
+                    webPageReady = true;
+                    applyMaintenanceState();
+                }
+            }
+
             @Override
             public android.webkit.WebResourceResponse shouldInterceptRequest(
                 WebView view,
@@ -138,6 +170,104 @@ public final class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    private void initializeFirebase() {
+        FirebaseApp firebaseApp = FirebaseApp.initializeApp(this);
+        if (firebaseApp == null) {
+            Log.e(TAG, "Firebase configuration is missing; cloud app services are disabled");
+            return;
+        }
+
+        FirebaseAnalytics.getInstance(this).logEvent("moviefox_app_open", null);
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true);
+        FirebaseMessaging.getInstance()
+            .subscribeToTopic(MoviefoxMessagingService.MAINTENANCE_TOPIC)
+            .addOnFailureListener(error ->
+                Log.w(TAG, "Unable to subscribe to maintenance notifications", error)
+            );
+
+        remoteConfig = FirebaseRemoteConfig.getInstance();
+        FirebaseRemoteConfigSettings settings =
+            new FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(60)
+                .build();
+        remoteConfig.setConfigSettingsAsync(settings)
+            .addOnCompleteListener(this, settingsTask -> {
+                if (!settingsTask.isSuccessful()) {
+                    Log.w(TAG, "Unable to apply Remote Config settings", settingsTask.getException());
+                }
+                remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
+                    .addOnCompleteListener(this, defaultsTask -> {
+                        if (!defaultsTask.isSuccessful()) {
+                            Log.w(TAG, "Unable to load Remote Config defaults", defaultsTask.getException());
+                        }
+                        remoteConfigReady = true;
+                        fetchRemoteConfig();
+                    });
+            });
+
+        remoteConfigListener = remoteConfig.addOnConfigUpdateListener(
+            new ConfigUpdateListener() {
+                @Override
+                public void onUpdate(ConfigUpdate update) {
+                    remoteConfig.activate().addOnCompleteListener(task -> {
+                        if (!task.isSuccessful()) {
+                            Log.w(TAG, "Unable to activate updated Remote Config", task.getException());
+                        }
+                        applyMaintenanceState();
+                    });
+                }
+
+                @Override
+                public void onError(FirebaseRemoteConfigException error) {
+                    Log.w(TAG, "Remote Config live updates failed", error);
+                }
+            }
+        );
+    }
+
+    private void fetchRemoteConfig() {
+        if (remoteConfig == null || !remoteConfigReady) return;
+        remoteConfig.fetchAndActivate().addOnCompleteListener(this, task -> {
+            if (!task.isSuccessful()) {
+                Log.w(TAG, "Unable to refresh Remote Config", task.getException());
+            }
+            applyMaintenanceState();
+        });
+    }
+
+    private void applyMaintenanceState() {
+        if (!webPageReady || remoteConfig == null || webView == null) return;
+        boolean enabled = remoteConfig.getBoolean("maintenance_mode");
+        String message = remoteConfig.getString("maintenance_message");
+        String script =
+            "window.DekhoAppNative && window.DekhoAppNative.onMaintenanceState(" +
+            enabled + "," + JSONObject.quote(message) + ");";
+        webView.evaluateJavascript(script, null);
+    }
+
+    void requestNotificationPermission() {
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+        ) {
+            android.content.SharedPreferences preferences =
+                getSharedPreferences("moviefox_notifications", MODE_PRIVATE);
+            if (preferences.getBoolean("permission_prompted", false)) return;
+            preferences.edit().putBoolean("permission_prompted", true).apply();
+            requestPermissions(
+                new String[] {Manifest.permission.POST_NOTIFICATIONS},
+                REQUEST_POST_NOTIFICATIONS
+            );
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        fetchRemoteConfig();
     }
 
     private void applySystemBarInsets() {
@@ -255,6 +385,10 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (remoteConfigListener != null) {
+            remoteConfigListener.remove();
+            remoteConfigListener = null;
+        }
         if (bridge != null) {
             bridge.detach();
         }

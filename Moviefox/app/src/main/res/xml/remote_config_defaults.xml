@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+    <entry>
+        <key>maintenance_mode</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>maintenance_message</key>
+        <value>MovieFox is temporarily unavailable while we perform maintenance. Please try again soon.</value>
+    </entry>
+</defaultsMap>
