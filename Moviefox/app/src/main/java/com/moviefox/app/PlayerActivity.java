@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Rational;
 import android.view.WindowManager;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.media3.common.C;
@@ -61,6 +62,19 @@ public final class PlayerActivity extends Activity {
                 finishWithError();
                 return;
             }
+            TextView titleView = findViewById(R.id.player_title);
+            TextView subtitleView = findViewById(R.id.player_subtitle);
+            TextView qualityView = findViewById(R.id.player_quality);
+            titleView.setText(payload.optString("title", "MovieFox"));
+            String type = stream.optString("type", "MP4").toUpperCase();
+            String quality = stream.optString(
+                "qualityLabel",
+                stream.optString("label", type)
+            );
+            subtitleView.setText(quality);
+            int height = stream.optInt("height", 0);
+            qualityView.setText(height > 0 ? height + "p" : type);
+            findViewById(R.id.player_close_button).setOnClickListener(view -> finish());
 
             String url = getStreamUrl(stream);
             if (url == null || url.isEmpty()) {
@@ -93,7 +107,6 @@ public final class PlayerActivity extends Activity {
                     Arrays.asList(readSubtitles(payload.optJSONArray("subtitles")))
                 );
 
-            String type = stream.optString("type", "MP4").toUpperCase();
             if ("DASH".equals(type)) {
                 itemBuilder.setMimeType(MimeTypes.APPLICATION_MPD);
             } else if ("HLS".equals(type)) {
