@@ -271,7 +271,6 @@ public final class MoviefoxDownloadService extends Service {
 
             long offset = part.isFile() ? part.length() : 0;
             record = withProgress(record, offset, record.optLong("totalBytes", -1));
-            setStatus(this, id, record, "downloading", "");
 
             Request.Builder requestBuilder = new Request.Builder()
                 .url(record.optString("url"))
