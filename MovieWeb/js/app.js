@@ -659,7 +659,13 @@
     const miniCards = $("heroMiniTrack").querySelectorAll(".dh-hero-mini-card");
     miniCards.forEach((el, i) => el.classList.toggle("active", i === state.heroIndex));
     if (miniCards[state.heroIndex]) {
-      miniCards[state.heroIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      const miniTrack = $("heroMiniTrack");
+      const trackLeft = miniTrack.getBoundingClientRect().left;
+      const cardLeft = miniCards[state.heroIndex].getBoundingClientRect().left;
+      miniTrack.scrollTo({
+        left: miniTrack.scrollLeft + cardLeft - trackLeft,
+        behavior: "smooth",
+      });
     }
 
     $("heroDots").querySelectorAll(".dh-hero-dot").forEach((el, i) => {

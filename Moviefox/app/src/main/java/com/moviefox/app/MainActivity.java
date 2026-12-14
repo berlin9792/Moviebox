@@ -30,7 +30,7 @@ import okhttp3.Response;
 public final class MainActivity extends Activity {
     private static final int REQUEST_VOICE_SEARCH = 4319;
     static final String START_URL =
-        "https://appassets.androidplatform.net/assets/movieweb/index.html?app=android&nativeNav=1";
+        "https://appassets.androidplatform.net/assets/movieweb/index.html?app=android";
     static final String USER_AGENT =
         "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 " +
         "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 MoviefoxAndroid/1.0";

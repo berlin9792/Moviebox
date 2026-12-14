@@ -2160,16 +2160,27 @@ img {
 /* ==================== FIXED BOTTOM NAVIGATION ==================== */
 .dh-bottom-nav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  right: auto;
+  bottom: calc(var(--safe-bottom) + 10px);
   z-index: 55;
-  height: calc(var(--bottom-nav-height) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
-  background: rgba(14, 17, 25, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--border-subtle);
+  width: min(540px, calc(100% - 24px));
+  height: var(--bottom-nav-height);
+  padding: 5px 8px;
+  border: 1px solid rgba(214, 255, 246, 0.3);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 255, 255, 0.22), transparent 52%),
+    radial-gradient(ellipse at 92% 100%, rgba(90, 230, 210, 0.12), transparent 58%),
+    linear-gradient(125deg, rgba(36, 111, 101, 0.42), rgba(35, 91, 124, 0.44)),
+    rgba(12, 27, 34, 0.52);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  box-shadow:
+    0 8px 26px rgba(22, 92, 91, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(214, 255, 246, 0.1);
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -2178,19 +2189,47 @@ img {
 .dh-bnav-item {
   flex: 1;
   height: 100%;
+  border-radius: 19px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  color: var(--text-secondary);
+  position: relative;
+  color: rgba(245, 255, 255, 0.82);
   font-size: 11px;
   font-weight: 600;
-  transition: color 0.18s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+  border: 1px solid transparent;
 }
 
 .dh-bnav-item.active {
-  color: var(--accent-emerald);
+  color: #d9fff0;
+  border-color: rgba(223, 255, 250, 0.24);
+  background: linear-gradient(
+    135deg,
+    rgba(91, 225, 170, 0.3),
+    rgba(89, 190, 235, 0.28)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 12px rgba(68, 208, 190, 0.12);
+}
+
+.dh-bnav-item:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .dh-bnav-item:not(.active):hover {
+    color: #ffffff;
+    background: rgba(219, 255, 247, 0.1);
+  }
 }
 
 /* ==================== SKELETON LOADERS & TOASTS ==================== */

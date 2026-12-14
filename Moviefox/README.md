@@ -37,6 +37,7 @@ The APK is uploaded as a GitHub Actions artifact.
 - `MoviefoxBridge` exposes `DekhoHatkeBridge` to JavaScript.
 - Catalog API requests are made natively so the bundled UI does not depend on a local
   Node.js proxy or browser CORS behavior.
+- The bundled bottom navigation routes to Home, Explore, Downloads, and Me.
 - `fetchStreamsNative()` sends `/api/play` requests with native headers.
 - `playVideo()` starts `PlayerActivity`.
 - `PlayerActivity` applies stream headers and uses Media3:
