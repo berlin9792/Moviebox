@@ -3150,13 +3150,18 @@
 
   <div id="welcomeOverlay" class="dh-modal-overlay dh-welcome-overlay" role="dialog"
     aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeMessage">
-    <div class="dh-welcome-dialog">
-      <div class="dh-welcome-avatar-frame">
-        <img class="dh-welcome-avatar" src="./images/moviefox-icon.png" alt="MovieFox app icon">
+    <div class="dh-welcome-dialog liquidGlass-wrapper">
+      <div class="liquidGlass-effect" aria-hidden="true"></div>
+      <div class="liquidGlass-tint" aria-hidden="true"></div>
+      <div class="liquidGlass-shine" aria-hidden="true"></div>
+      <div class="liquidGlass-text dh-welcome-content">
+        <div class="dh-welcome-avatar-frame">
+          <img class="dh-welcome-avatar" src="./images/moviefox-icon.png" alt="MovieFox app icon">
+        </div>
+        <h2 id="welcomeTitle">Welcome to MovieFox</h2>
+        <p id="welcomeMessage">This app is developed by ~ Ayush</p>
+        <button id="welcomeOkBtn" type="button" class="dh-btn dh-btn-emerald">OK</button>
       </div>
-      <h2 id="welcomeTitle">Welcome to MovieFox</h2>
-      <p id="welcomeMessage">This app is developed by ~ Ayush</p>
-      <button id="welcomeOkBtn" type="button" class="dh-btn dh-btn-emerald">OK</button>
     </div>
   </div>
 
@@ -3315,7 +3320,11 @@
   </div>
 
   <!-- ==================== FIXED BOTTOM NAVIGATION BAR ==================== -->
-  <nav id="bottomNav" class="dh-bottom-nav" aria-label="Main Navigation">
+  <nav id="bottomNav" class="dh-bottom-nav liquidGlass-wrapper" aria-label="Main Navigation">
+    <div class="liquidGlass-effect" aria-hidden="true"></div>
+    <div class="liquidGlass-tint" aria-hidden="true"></div>
+    <div class="liquidGlass-shine" aria-hidden="true"></div>
+    <div class="liquidGlass-text dh-bottom-nav-content">
     <button type="button" class="dh-bnav-item active" data-nav="home" onclick="DekhoApp.navigate('home')">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round"></path>
@@ -3348,6 +3357,7 @@
       </svg>
       <span>Me</span>
     </button>
+    </div>
   </nav>
 
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
