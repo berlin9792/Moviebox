@@ -48,7 +48,10 @@ The APK is uploaded as a GitHub Actions artifact.
 - Voice search uses the Android speech recognizer and sends the transcript back to the UI.
 - Picture-in-picture is available while a stream is playing.
 - MP4 downloads are stored in the app's Movies directory and can be played offline.
-  DASH/HLS downloads are not supported by the current DownloadManager implementation.
+  The native downloader supports pause, resume/retry, and cancel/remove; resume uses
+  HTTP range requests when supported by the media server. Existing DownloadManager
+  downloads remain playable and removable, but cannot be paused or resumed in-app.
+  DASH/HLS downloads are not supported.
 
 The UI is bundled in the APK. Network access is required for catalog data, posters, and
 online playback.

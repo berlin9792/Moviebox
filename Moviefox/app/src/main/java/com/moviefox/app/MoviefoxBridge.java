@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -254,8 +253,11 @@ public final class MoviefoxBridge {
 
                     JSONObject entry = new JSONObject(metadata.toString());
                     entry.put("downloadId", Long.toString(id));
+                    entry.put("managedBy", "system");
                     entry.put("status", statusLabel);
                     entry.put("progress", progress);
+                    entry.put("downloadedBytes", downloaded);
+                    entry.put("totalBytes", total);
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
                         Uri localUri = downloadManager.getUriForDownloadedFile(id);
                         entry.put("url", localUri == null ? "" : localUri.toString());
@@ -267,6 +269,15 @@ public final class MoviefoxBridge {
             } catch (Exception error) {
                 Log.e(TAG, "Unable to read a download entry: " + key, error);
             }
+        }
+        try {
+            JSONArray resumableDownloads =
+                new JSONArray(MoviefoxDownloadService.getDownloadsJson(context));
+            for (int i = 0; i < resumableDownloads.length(); i++) {
+                downloads.put(resumableDownloads.getJSONObject(i));
+            }
+        } catch (Exception error) {
+            Log.e(TAG, "Unable to read resumable downloads", error);
         }
         return downloads.toString();
     }
@@ -298,60 +309,7 @@ public final class MoviefoxBridge {
                 return;
             }
 
-            String url = firstNonEmpty(
-                payload.optString("directUrl", ""),
-                payload.optString("direct_url", ""),
-                payload.optString("url", "")
-            );
-            Uri streamUri = Uri.parse(url);
-            if (!"https".equalsIgnoreCase(streamUri.getScheme()) || streamUri.getHost() == null) {
-                throw new IllegalArgumentException("Invalid download URL");
-            }
-
-            String fileName = payload.optString("fileName", "Moviefox_video.mp4")
-                .replaceAll("[^A-Za-z0-9._ -]", "_")
-                .trim();
-            if (fileName.isEmpty()) {
-                fileName = "Moviefox_video.mp4";
-            }
-            if (!fileName.toLowerCase().endsWith(".mp4")) {
-                fileName += ".mp4";
-            }
-
-            DownloadManager.Request request = new DownloadManager.Request(streamUri)
-                .setTitle(payload.optString("title", "Moviefox video"))
-                .setDescription(payload.optString("qualityLabel", "Video download"))
-                .setNotificationVisibility(
-                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
-                )
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(false)
-                .setDestinationInExternalFilesDir(
-                    context,
-                    Environment.DIRECTORY_MOVIES,
-                    "Moviefox/" + fileName
-                );
-
-            JSONObject headers = payload.optJSONObject("headers");
-            if (headers != null) {
-                JSONArray names = headers.names();
-                if (names != null) {
-                    for (int i = 0; i < names.length(); i++) {
-                        String name = names.optString(i);
-                        String value = headers.optString(name);
-                        if (!name.isEmpty() && !value.isEmpty()) {
-                            request.addRequestHeader(name, value);
-                        }
-                    }
-                }
-            }
-
-            long id = downloadManager.enqueue(request);
-            JSONObject metadata = new JSONObject();
-            metadata.put("title", payload.optString("title", "Video"));
-            metadata.put("posterUrl", payload.optString("posterUrl", ""));
-            metadata.put("qualityLabel", payload.optString("qualityLabel", "MP4"));
-            downloadPreferences.edit().putString(Long.toString(id), metadata.toString()).apply();
+            MoviefoxDownloadService.enqueue(context, payload);
             notifyDownloadStatusUpdate();
         } catch (Exception error) {
             Log.e(TAG, "Unable to start download", error);
@@ -362,8 +320,13 @@ public final class MoviefoxBridge {
     @JavascriptInterface
     public void playDownloadedVideo(String downloadId) {
         try {
-            long id = Long.parseLong(downloadId);
-            Uri localUri = downloadManager.getUriForDownloadedFile(id);
+            Uri localUri;
+            if (downloadId.startsWith("mfx-")) {
+                localUri = MoviefoxDownloadService.getDownloadedUri(context, downloadId);
+            } else {
+                long id = Long.parseLong(downloadId);
+                localUri = downloadManager.getUriForDownloadedFile(id);
+            }
             if (localUri == null) {
                 showToast("This download is not ready to play");
                 return;
@@ -386,13 +349,51 @@ public final class MoviefoxBridge {
         }
     }
 
-    private String firstNonEmpty(String... values) {
-        for (String value : values) {
-            if (value != null && !value.trim().isEmpty()) {
-                return value.trim();
+    @JavascriptInterface
+    public void pauseDownload(String downloadId) {
+        try {
+            if (!downloadId.startsWith("mfx-")) {
+                showToast("This existing download cannot be paused");
+                return;
             }
+            MoviefoxDownloadService.pause(context, downloadId);
+            notifyDownloadStatusUpdate();
+        } catch (Exception error) {
+            Log.e(TAG, "Unable to pause download", error);
+            showToast("Unable to pause download");
         }
-        return "";
+    }
+
+    @JavascriptInterface
+    public void resumeDownload(String downloadId) {
+        try {
+            if (!downloadId.startsWith("mfx-")) {
+                showToast("This existing download cannot be resumed");
+                return;
+            }
+            MoviefoxDownloadService.resume(context, downloadId);
+            notifyDownloadStatusUpdate();
+        } catch (Exception error) {
+            Log.e(TAG, "Unable to resume download", error);
+            showToast("Unable to resume download");
+        }
+    }
+
+    @JavascriptInterface
+    public void cancelDownload(String downloadId) {
+        try {
+            if (downloadId.startsWith("mfx-")) {
+                MoviefoxDownloadService.cancel(context, downloadId);
+            } else {
+                long id = Long.parseLong(downloadId);
+                downloadManager.remove(id);
+                downloadPreferences.edit().remove(downloadId).apply();
+            }
+            notifyDownloadStatusUpdate();
+        } catch (Exception error) {
+            Log.e(TAG, "Unable to cancel download", error);
+            showToast("Unable to remove download");
+        }
     }
 
     private void notifyDownloadStatusUpdate() {

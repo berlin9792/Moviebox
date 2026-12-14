@@ -2513,7 +2513,9 @@
       : readStorage(STORE_KEYS.WEB_DOWNLOADS, []);
 
     const filtered = list.filter((d) => {
-      if (state.downloadsFilter === "active") return d.status === "downloading" || d.status === "paused";
+      if (state.downloadsFilter === "active") {
+        return d.status === "downloading" || d.status === "queued" || d.status === "paused";
+      }
       if (state.downloadsFilter === "completed") return d.status === "completed";
       return true;
     });
@@ -2532,24 +2534,64 @@
         const el = document.createElement("div");
         el.className = "dh-dl-item";
         const pct = Math.min(100, Math.max(0, Number(dl.progress || 0)));
+        const isNativeDownload = dl.managedBy === "moviefox";
+        const isSystemDownload = dl.managedBy === "system";
+        const canPlay = dl.status === "completed";
+        const actions = [];
+        if (canPlay || !state.isAndroidApp) {
+          actions.push(`
+            <button type="button" class="dh-chip dh-chip-accent"
+              data-download-action="play" ${canPlay ? "" : "disabled"}>
+              ▶ ${canPlay ? "Play Offline" : "Downloading"}
+            </button>
+          `);
+        }
+        if (isNativeDownload) {
+          if (dl.status === "downloading" || dl.status === "queued") {
+            actions.push('<button type="button" class="dh-chip" data-download-action="pause">Ⅱ Pause</button>');
+          } else if (dl.status === "paused" || dl.status === "failed") {
+            actions.push(`<button type="button" class="dh-chip" data-download-action="resume">${dl.status === "failed" ? "↻ Retry" : "▶ Resume"}</button>`);
+          }
+          if (dl.status !== "cancelling") {
+            actions.push(`<button type="button" class="dh-chip" data-download-action="cancel">${canPlay ? "Remove" : "Cancel"}</button>`);
+          }
+        } else if (isSystemDownload && dl.status !== "cancelling") {
+          actions.push(`<button type="button" class="dh-chip" data-download-action="cancel">${canPlay ? "Remove" : "Cancel"}</button>`);
+        }
         el.innerHTML = `
           <img class="dh-dl-thumb" ${posterImgAttrs(dl.posterUrl)} alt="">
           <div class="dh-dl-info">
             <div class="dh-dl-title">${escapeHtml(dl.title)}</div>
             <div class="dh-dl-meta">${escapeHtml(dl.qualityLabel || "HD")} • ${escapeHtml(dl.status || "ready")} ${pct < 100 ? `(${pct}%)` : ""}</div>
             <div class="dh-dl-progress"><div class="dh-dl-progress-fill" style="width:${pct}%"></div></div>
-            <div class="dh-dl-actions">
-              <button type="button" class="dh-chip dh-chip-accent">▶ ${pct < 100 ? "Watch Downloaded Part" : "Play Offline"}</button>
-            </div>
+            ${dl.error ? `<div class="dh-dl-meta">${escapeHtml(dl.error)}</div>` : ""}
+            <div class="dh-dl-actions">${actions.join("")}</div>
           </div>
         `;
-        el.querySelector("button").onclick = () => {
-          if (state.isAndroidApp && hasBridge("playDownloadedVideo")) {
-            window.DekhoHatkeBridge.playDownloadedVideo(String(dl.downloadId));
-          } else if (dl.url) {
-            window.open(dl.url, "_blank");
-          }
-        };
+        el.querySelectorAll("[data-download-action]").forEach((button) => {
+          button.onclick = () => {
+            const action = button.dataset.downloadAction;
+            if (action === "play") {
+              if (!canPlay) return;
+              if (state.isAndroidApp && hasBridge("playDownloadedVideo")) {
+                window.DekhoHatkeBridge.playDownloadedVideo(String(dl.downloadId));
+              } else if (dl.url) {
+                window.open(dl.url, "_blank");
+              }
+              return;
+            }
+
+            const bridgeMethod = {
+              pause: "pauseDownload",
+              resume: "resumeDownload",
+              cancel: "cancelDownload",
+            }[action];
+            if (bridgeMethod && hasBridge(bridgeMethod)) {
+              button.disabled = true;
+              window.DekhoHatkeBridge[bridgeMethod](String(dl.downloadId));
+            }
+          };
+        });
         container.appendChild(el);
       });
     }

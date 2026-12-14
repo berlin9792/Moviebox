@@ -70,7 +70,8 @@ public final class PlayerActivity extends Activity {
 
             Map<String, String> headers = readHeaders(stream.optJSONObject("headers"));
             DataSource.Factory dataSourceFactory;
-            if ("content".equalsIgnoreCase(Uri.parse(url).getScheme())) {
+            String scheme = Uri.parse(url).getScheme();
+            if ("content".equalsIgnoreCase(scheme) || "file".equalsIgnoreCase(scheme)) {
                 dataSourceFactory = new DefaultDataSource.Factory(this);
             } else {
                 OkHttpClient okHttpClient = new OkHttpClient.Builder()
