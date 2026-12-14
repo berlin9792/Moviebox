@@ -18,6 +18,12 @@
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body class="dh-body is-android-app">
+  <svg class="dh-glass-defs" aria-hidden="true" focusable="false">
+    <filter id="glass-distortion" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="7" result="glassNoise"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="glassNoise" scale="7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
 
   <!-- ==================== GLOBAL TOP TOOLBAR ==================== -->
   <header id="topHeader" class="dh-header">
