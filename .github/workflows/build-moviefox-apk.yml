@@ -82,6 +82,13 @@ jobs:
           MOVIEFOX_RELEASE_KEY_PASSWORD: ${{ secrets.MOVIEFOX_RELEASE_KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease --stacktrace
 
+      - name: Rename signed release APK
+        if: steps.release_signing.outputs.ready == 'true'
+        run: |
+          cp \
+            Moviefox/app/build/outputs/apk/release/app-release.apk \
+            Moviefox/app/build/outputs/apk/release/MovieFox-release.apk
+
       - name: Upload Moviefox APK
         uses: actions/upload-artifact@v4
         with:
@@ -94,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Moviefox-release-apk
-          path: Moviefox/app/build/outputs/apk/release/app-release.apk
+          path: Moviefox/app/build/outputs/apk/release/MovieFox-release.apk
           if-no-files-found: error
 
       - name: Remove temporary release keystore
