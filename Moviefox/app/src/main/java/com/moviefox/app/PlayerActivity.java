@@ -284,7 +284,8 @@ public final class PlayerActivity extends Activity {
             .setTitle(R.string.player_display_title)
             .setItems(options, (dialog, index) -> {
                 if (index == DISPLAY_FULLSCREEN) {
-                    toggleFullscreen();
+                    dialog.dismiss();
+                    mainHandler.post(this::toggleFullscreen);
                 } else {
                     applyDisplayMode(index);
                 }
@@ -330,7 +331,7 @@ public final class PlayerActivity extends Activity {
         fullscreen = !fullscreen;
         setRequestedOrientation(
             fullscreen
-                ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 : previousRequestedOrientation
         );
         applySystemBarVisibility();
