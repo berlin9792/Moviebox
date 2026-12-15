@@ -6,6 +6,8 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,6 +15,7 @@ import android.speech.RecognizerIntent;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.LayoutInflater;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.view.animation.OvershootInterpolator;
@@ -289,6 +292,7 @@ public final class MainActivity extends Activity {
                             Log.w(TAG, "Unable to activate updated Remote Config", task.getException());
                         }
                         applyMaintenanceState();
+                        applyUpdateState();
                     });
                 }
 
@@ -338,30 +342,42 @@ public final class MainActivity extends Activity {
             updateMessage = "A new MovieFox update is available.";
         }
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
-            .setTitle("MovieFox Update")
-            .setMessage(updateMessage)
-            .setCancelable(!forceUpdate)
-            .setPositiveButton("Update", (dialog, which) -> {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(updateUrl));
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    startActivity(intent);
-                } catch (RuntimeException error) {
-                    Toast.makeText(
-                        this,
-                        R.string.update_link_error,
-                        Toast.LENGTH_LONG
-                    ).show();
-                }
-                if (forceUpdate) moveTaskToBack(true);
-            });
+        View dialogView = LayoutInflater.from(this)
+            .inflate(R.layout.dialog_moviefox_update, null);
+        TextView titleView = dialogView.findViewById(R.id.update_dialog_title);
+        TextView messageView = dialogView.findViewById(R.id.update_dialog_message);
+        TextView updateButton = dialogView.findViewById(R.id.update_dialog_action);
+        TextView nextButton = dialogView.findViewById(R.id.update_dialog_next);
+        titleView.setText("MovieFox Update");
+        messageView.setText(updateMessage);
+        nextButton.setVisibility(forceUpdate ? View.GONE : View.VISIBLE);
 
-        if (!forceUpdate) {
-            builder.setNegativeButton("Next time", (dialog, which) -> dialog.dismiss());
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(!forceUpdate)
+            .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setDimAmount(0.72f);
         }
 
-        builder.show();
+        updateButton.setOnClickListener(buttonView -> {
+            dialog.dismiss();
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(updateUrl));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(intent);
+            } catch (RuntimeException error) {
+                Toast.makeText(
+                    this,
+                    R.string.update_link_error,
+                    Toast.LENGTH_LONG
+                ).show();
+            }
+            if (forceUpdate) moveTaskToBack(true);
+        });
+        nextButton.setOnClickListener(buttonView -> dialog.dismiss());
+        dialog.show();
     }
 
     private String getInstalledVersion() {
