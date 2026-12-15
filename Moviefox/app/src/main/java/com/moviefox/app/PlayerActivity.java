@@ -124,7 +124,10 @@ public final class PlayerActivity extends Activity {
             );
             updatePlaybackLabels(stream);
 
-            exoPlayer = new ExoPlayer.Builder(this).build();
+            exoPlayer = new ExoPlayer.Builder(this)
+                .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
+                .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
+                .build();
             exoPlayer.addListener(new Player.Listener() {
                 @Override
                 public void onPlayerError(androidx.media3.common.PlaybackException error) {

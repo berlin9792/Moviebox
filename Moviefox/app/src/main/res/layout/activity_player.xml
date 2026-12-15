@@ -11,8 +11,6 @@
         android:layout_height="match_parent"
         app:show_buffering="when_playing"
         app:resize_mode="fit"
-        app:rewind_increment="10000"
-        app:fast_forward_increment="10000"
         app:use_controller="true" />
 
     <TextView
