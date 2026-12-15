@@ -140,7 +140,8 @@ public final class PlayerActivity extends Activity {
             });
             playerView.setPlayer(exoPlayer);
             playerView.setControllerVisibilityListener(
-                visibility -> topBar.setVisibility(visibility)
+                (PlayerView.ControllerVisibilityListener)
+                    visibility -> topBar.setVisibility(visibility)
             );
             installDoubleTapSeeking();
             exoPlayer.setMediaSource(createMediaSource(stream));
