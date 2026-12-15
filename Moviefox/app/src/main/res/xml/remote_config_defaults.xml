@@ -8,4 +8,20 @@
         <key>maintenance_message</key>
         <value>MovieFox is temporarily unavailable while we perform maintenance. Please try again soon.</value>
     </entry>
+    <entry>
+        <key>latest_version</key>
+        <value>1.1.0</value>
+    </entry>
+    <entry>
+        <key>update_url</key>
+        <value>https://moviefox-5797b.web.app/MovieFox-release.apk</value>
+    </entry>
+    <entry>
+        <key>update_message</key>
+        <value>A new MovieFox update is available with improvements and fixes.</value>
+    </entry>
+    <entry>
+        <key>force_update</key>
+        <value>false</value>
+    </entry>
 </defaultsMap>

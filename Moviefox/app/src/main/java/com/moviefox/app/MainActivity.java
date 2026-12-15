@@ -3,6 +3,7 @@ package com.moviefox.app;
 import android.animation.ObjectAnimator;
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -79,6 +80,7 @@ public final class MainActivity extends Activity {
     private boolean webPageReady;
     private boolean startupDismissAnimating;
     private boolean remoteConfigReady;
+    private boolean updateDialogShown;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -182,6 +184,7 @@ public final class MainActivity extends Activity {
                 if (url.startsWith(START_URL.substring(0, START_URL.indexOf('?')))) {
                     webPageReady = true;
                     applyMaintenanceState();
+                    applyUpdateState();
                 }
             }
 
@@ -304,7 +307,98 @@ public final class MainActivity extends Activity {
                 Log.w(TAG, "Unable to refresh Remote Config", task.getException());
             }
             applyMaintenanceState();
+            applyUpdateState();
         });
+    }
+
+    private void applyUpdateState() {
+        if (!webPageReady || remoteConfig == null || updateDialogShown) return;
+
+        String latestVersion = remoteConfig
+            .getString("latest_version")
+            .trim();
+        String updateUrl = remoteConfig
+            .getString("update_url")
+            .trim();
+        String updateMessage = remoteConfig
+            .getString("update_message")
+            .trim();
+        boolean forceUpdate = remoteConfig.getBoolean("force_update");
+
+        if (
+            latestVersion.isEmpty() ||
+            updateUrl.isEmpty() ||
+            !isNewerVersion(latestVersion, getInstalledVersion())
+        ) {
+            return;
+        }
+
+        updateDialogShown = true;
+        if (updateMessage.isEmpty()) {
+            updateMessage = "A new MovieFox update is available.";
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+            .setTitle("MovieFox Update")
+            .setMessage(updateMessage)
+            .setCancelable(!forceUpdate)
+            .setPositiveButton("Update", (dialog, which) -> {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(updateUrl));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {
+                    startActivity(intent);
+                } catch (RuntimeException error) {
+                    Toast.makeText(
+                        this,
+                        R.string.update_link_error,
+                        Toast.LENGTH_LONG
+                    ).show();
+                }
+                if (forceUpdate) moveTaskToBack(true);
+            });
+
+        if (!forceUpdate) {
+            builder.setNegativeButton("Next time", (dialog, which) -> dialog.dismiss());
+        }
+
+        builder.show();
+    }
+
+    private String getInstalledVersion() {
+        try {
+            return getPackageManager()
+                .getPackageInfo(getPackageName(), 0)
+                .versionName;
+        } catch (PackageManager.NameNotFoundException error) {
+            return "0";
+        }
+    }
+
+    private boolean isNewerVersion(String latest, String installed) {
+        String[] latestParts = latest.split("\\.");
+        String[] installedParts = installed.split("\\.");
+        int count = Math.max(latestParts.length, installedParts.length);
+        for (int i = 0; i < count; i++) {
+            int latestPart = i < latestParts.length
+                ? parseVersionPart(latestParts[i])
+                : 0;
+            int installedPart = i < installedParts.length
+                ? parseVersionPart(installedParts[i])
+                : 0;
+            if (latestPart != installedPart) {
+                return latestPart > installedPart;
+            }
+        }
+        return false;
+    }
+
+    private int parseVersionPart(String part) {
+        try {
+            String numeric = part.replaceAll("[^0-9]", "");
+            return numeric.isEmpty() ? 0 : Integer.parseInt(numeric);
+        } catch (NumberFormatException error) {
+            return 0;
+        }
     }
 
     private void applyMaintenanceState() {

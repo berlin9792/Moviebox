@@ -29,4 +29,5 @@
     <string name="player_enter_fullscreen">Enter fullscreen (landscape)</string>
     <string name="player_exit_fullscreen">Exit fullscreen</string>
     <string name="startup_tagline">MOVIES  •  SERIES  •  ANIME</string>
+    <string name="update_link_error">Unable to open the update page.</string>
 </resources>
