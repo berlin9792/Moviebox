@@ -65,7 +65,7 @@ public final class PlayerActivity extends Activity {
     private static final int DISPLAY_WIDE = 5;
     private static final int DISPLAY_CLASSIC = 6;
     private static final int DISPLAY_CINEMA = 7;
-    private static final int DISPLAY_FULLSCREEN = 8;
+    private static final int DISPLAY_MODE_COUNT = 8;
 
     private ExoPlayer exoPlayer;
     private PlayerView playerView;
@@ -74,6 +74,7 @@ public final class PlayerActivity extends Activity {
     private JSONArray streams;
     private JSONArray seasons;
     private int selectedStreamIndex;
+    private int displayMode = DISPLAY_FIT;
     private int currentSeason;
     private int currentEpisode;
     private int episodeRequestId;
@@ -81,7 +82,7 @@ public final class PlayerActivity extends Activity {
     private TextView subtitleView;
     private TextView qualityView;
     private TextView episodeView;
-    private TextView displayView;
+    private View displayView;
     private TextView rewindFeedback;
     private TextView forwardFeedback;
     private LinearLayout topBar;
@@ -95,6 +96,7 @@ public final class PlayerActivity extends Activity {
     private float displayAspectRatio;
     private int previousRequestedOrientation;
     private boolean fullscreen;
+    private boolean episodeEndHandled;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -131,9 +133,9 @@ public final class PlayerActivity extends Activity {
             }
             titleView = findViewById(R.id.player_title);
             subtitleView = findViewById(R.id.player_subtitle);
-            qualityView = findViewById(R.id.player_quality);
-            episodeView = findViewById(R.id.player_episode_button);
-            displayView = findViewById(R.id.player_display_button);
+            qualityView = playerView.findViewById(R.id.player_quality);
+            episodeView = playerView.findViewById(R.id.player_episode_button);
+            displayView = playerView.findViewById(R.id.player_display_button);
             topBar = findViewById(R.id.player_top_bar);
             rewindFeedback = findViewById(R.id.player_rewind_feedback);
             forwardFeedback = findViewById(R.id.player_forward_feedback);
@@ -141,9 +143,11 @@ public final class PlayerActivity extends Activity {
             findViewById(R.id.player_close_button).setOnClickListener(view -> finish());
             qualityView.setOnClickListener(view -> showQualityPicker());
             episodeView.setOnClickListener(view -> showEpisodePicker());
-            displayView.setOnClickListener(view -> showDisplayPicker());
+            displayView.setOnClickListener(view -> onDisplayButtonTapped());
+            displayView.setContentDescription(getString(R.string.player_display_button));
+            boolean hasSeasons = seasons != null && seasons.length() > 0;
             episodeView.setVisibility(
-                seasons != null && seasons.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE
+                hasSeasons ? View.VISIBLE : View.GONE
             );
             updatePlaybackLabels(stream);
 
@@ -159,6 +163,13 @@ public final class PlayerActivity extends Activity {
                         R.string.player_error,
                         Toast.LENGTH_LONG
                     ).show();
+                }
+
+                @Override
+                public void onPlaybackStateChanged(int playbackState) {
+                    if (playbackState == Player.STATE_ENDED) {
+                        playNextEpisodeIfAvailable();
+                    }
                 }
 
                 @Override
@@ -264,33 +275,40 @@ public final class PlayerActivity extends Activity {
             .show();
     }
 
-    private void showDisplayPicker() {
-        String[] options = {
-            getString(R.string.player_display_fit),
-            getString(R.string.player_display_fill),
-            getString(R.string.player_display_zoom),
-            getString(R.string.player_display_fixed_width),
-            getString(R.string.player_display_fixed_height),
-            getString(R.string.player_display_wide),
-            getString(R.string.player_display_classic),
-            getString(R.string.player_display_cinema),
-            getString(
-                fullscreen
-                    ? R.string.player_exit_fullscreen
-                    : R.string.player_enter_fullscreen
-            ),
-        };
-        new AlertDialog.Builder(this)
-            .setTitle(R.string.player_display_title)
-            .setItems(options, (dialog, index) -> {
-                if (index == DISPLAY_FULLSCREEN) {
-                    dialog.dismiss();
-                    mainHandler.post(this::toggleFullscreen);
-                } else {
-                    applyDisplayMode(index);
-                }
-            })
-            .show();
+    private void onDisplayButtonTapped() {
+        if (!fullscreen) {
+            displayMode = DISPLAY_FIT;
+            applyDisplayMode(displayMode);
+            toggleFullscreen();
+            Toast.makeText(this, R.string.player_enter_fullscreen, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        displayMode = (displayMode + 1) % DISPLAY_MODE_COUNT;
+        applyDisplayMode(displayMode);
+        displayView.announceForAccessibility(getDisplayModeLabel(displayMode));
+        Toast.makeText(this, getDisplayModeLabel(displayMode), Toast.LENGTH_SHORT).show();
+    }
+
+    private String getDisplayModeLabel(int mode) {
+        switch (mode) {
+            case DISPLAY_FILL:
+                return getString(R.string.player_display_fill);
+            case DISPLAY_ZOOM:
+                return getString(R.string.player_display_zoom);
+            case DISPLAY_FIXED_WIDTH:
+                return getString(R.string.player_display_fixed_width);
+            case DISPLAY_FIXED_HEIGHT:
+                return getString(R.string.player_display_fixed_height);
+            case DISPLAY_WIDE:
+                return getString(R.string.player_display_wide);
+            case DISPLAY_CLASSIC:
+                return getString(R.string.player_display_classic);
+            case DISPLAY_CINEMA:
+                return getString(R.string.player_display_cinema);
+            default:
+                return getString(R.string.player_display_fit);
+        }
     }
 
     private void applyDisplayMode(int mode) {
@@ -506,6 +524,7 @@ public final class PlayerActivity extends Activity {
                         currentSeason = season;
                         currentEpisode = episode;
                         selectedStreamIndex = qualityIndex;
+                        episodeEndHandled = false;
                         exoPlayer.setMediaSource(mediaSource);
                         exoPlayer.prepare();
                         exoPlayer.seekTo(0);
@@ -533,6 +552,34 @@ public final class PlayerActivity extends Activity {
                 });
             }
         }, "moviefox-episode-resolver").start();
+    }
+
+    private void playNextEpisodeIfAvailable() {
+        if (episodeEndHandled || seasons == null || seasons.length() == 0) return;
+        int currentSeasonIndex = -1;
+        JSONObject activeSeason = null;
+        for (int i = 0; i < seasons.length(); i++) {
+            JSONObject season = seasons.optJSONObject(i);
+            if (season != null && season.optInt("se", i + 1) == currentSeason) {
+                currentSeasonIndex = i;
+                activeSeason = season;
+                break;
+            }
+        }
+        if (activeSeason == null) return;
+
+        int maxEpisode = Math.max(1, activeSeason.optInt("maxEp", 1));
+        episodeEndHandled = true;
+        if (currentEpisode < maxEpisode) {
+            loadEpisode(currentSeason, currentEpisode + 1);
+            return;
+        }
+        if (currentSeasonIndex + 1 < seasons.length()) {
+            JSONObject nextSeason = seasons.optJSONObject(currentSeasonIndex + 1);
+            if (nextSeason != null) {
+                loadEpisode(nextSeason.optInt("se", currentSeasonIndex + 2), 1);
+            }
+        }
     }
 
     private JSONArray fetchEpisodeSubtitles(int season, int episode) {

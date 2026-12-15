@@ -81,6 +81,10 @@ The APK is uploaded as a GitHub Actions artifact.
   - MP4 -> `ProgressiveMediaSource`
   - DASH -> `DashMediaSource`
   - HLS -> `HlsMediaSource`
+- Player controls keep quality and episode/season selection below the timeline. The
+  screen-size icon enters landscape on first tap and cycles display modes on later taps.
+  Series automatically continue to the next episode, including the next season when
+  available.
 - Subtitles are added to the Media3 `MediaItem`.
 - Voice search uses the Android speech recognizer and sends the transcript back to the UI.
 - Picture-in-picture is available while a stream is playing.
