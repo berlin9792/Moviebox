@@ -7,4 +7,13 @@
     <string name="voice_search_unavailable">Voice search is unavailable on this device.</string>
     <string name="maintenance_notification_channel_id">moviefox_maintenance</string>
     <string name="maintenance_notification_channel_name">MovieFox updates</string>
+    <string name="player_episodes">Episodes</string>
+    <string name="player_rewind_feedback">−10 sec</string>
+    <string name="player_forward_feedback">+10 sec</string>
+    <string name="player_episode_title">Select episode</string>
+    <string name="player_season_title">Select season</string>
+    <string name="player_quality_title">Select quality</string>
+    <string name="player_only_one_quality">No other quality is available for this video.</string>
+    <string name="player_episode_loading">Loading episode…</string>
+    <string name="player_episode_load_error">Unable to load this episode.</string>
 </resources>

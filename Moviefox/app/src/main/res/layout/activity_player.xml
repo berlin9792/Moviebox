@@ -11,7 +11,39 @@
         android:layout_height="match_parent"
         app:show_buffering="when_playing"
         app:resize_mode="fit"
+        app:rewind_increment="10000"
+        app:fast_forward_increment="10000"
         app:use_controller="true" />
+
+    <TextView
+        android:id="@+id/player_rewind_feedback"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|start"
+        android:background="@drawable/player_glass_button"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingVertical="12dp"
+        android:text="@string/player_rewind_feedback"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/player_forward_feedback"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|end"
+        android:background="@drawable/player_glass_button"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingVertical="12dp"
+        android:text="@string/player_forward_feedback"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/player_top_bar"
@@ -25,7 +57,8 @@
         android:paddingStart="18dp"
         android:paddingTop="18dp"
         android:paddingEnd="18dp"
-        android:paddingBottom="22dp">
+        android:paddingBottom="22dp"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/player_close_button"
@@ -72,15 +105,33 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/player_episode_button"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/player_glass_button"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/player_episodes"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/player_quality"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/player_glass_button"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
             android:paddingStart="12dp"
-            android:paddingTop="7dp"
             android:paddingEnd="12dp"
-            android:paddingBottom="7dp"
             android:text="HD"
             android:textColor="#EAFBFF"
             android:textSize="11sp"
