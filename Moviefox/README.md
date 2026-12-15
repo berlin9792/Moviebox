@@ -37,6 +37,15 @@ The APK is uploaded as a GitHub Actions artifact.
 - For GitHub Actions, add a repository Actions secret named
   `MOVIEFOX_GOOGLE_SERVICES_JSON` containing the complete JSON file contents. The
   workflow writes it into the app directory before building.
+- Release APK signing uses a PKCS#12 keystore and four repository Actions secrets:
+  `MOVIEFOX_RELEASE_KEYSTORE_BASE64`, `MOVIEFOX_RELEASE_STORE_PASSWORD`,
+  `MOVIEFOX_RELEASE_KEY_ALIAS`, and `MOVIEFOX_RELEASE_KEY_PASSWORD`. The release
+  keystore must remain private and must never be committed. When these secrets are
+  configured, Actions also builds and uploads a signed `Moviefox-release-apk`;
+  otherwise it builds the debug APK and reports that release signing was skipped.
+- Keep the same release keystore and passwords for every future version. Existing
+  debug-signed installs must be uninstalled before installing the first release-signed
+  APK; later releases signed with this same key can update normally.
 - Analytics and Crashlytics initialize with the Firebase app. On Android 13+, notification
   permission is requested after the first-run welcome dialog is accepted.
 - Remote Config keys: `maintenance_mode` (Boolean, default `false`) and

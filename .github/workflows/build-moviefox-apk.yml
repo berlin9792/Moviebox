@@ -45,9 +45,42 @@ jobs:
           fi
           printf '%s' "$FIREBASE_CONFIG_JSON" > Moviefox/app/google-services.json
 
+      - name: Prepare release signing
+        id: release_signing
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.MOVIEFOX_RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.MOVIEFOX_RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.MOVIEFOX_RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.MOVIEFOX_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$RELEASE_KEYSTORE_BASE64" || -z "$RELEASE_STORE_PASSWORD" || -z "$RELEASE_KEY_ALIAS" || -z "$RELEASE_KEY_PASSWORD" ]]; then
+            echo "::warning::Release signing secrets are incomplete; the signed release APK will be skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/moviefox-release.p12"
+          chmod 600 "$RUNNER_TEMP/moviefox-release.p12"
+          keytool -list \
+            -keystore "$RUNNER_TEMP/moviefox-release.p12" \
+            -storetype PKCS12 \
+            -storepass "$RELEASE_STORE_PASSWORD" \
+            -alias "$RELEASE_KEY_ALIAS" >/dev/null
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
       - name: Build debug APK
         working-directory: Moviefox
         run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Build signed release APK
+        if: steps.release_signing.outputs.ready == 'true'
+        working-directory: Moviefox
+        env:
+          MOVIEFOX_RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/moviefox-release.p12
+          MOVIEFOX_RELEASE_STORE_PASSWORD: ${{ secrets.MOVIEFOX_RELEASE_STORE_PASSWORD }}
+          MOVIEFOX_RELEASE_KEY_ALIAS: ${{ secrets.MOVIEFOX_RELEASE_KEY_ALIAS }}
+          MOVIEFOX_RELEASE_KEY_PASSWORD: ${{ secrets.MOVIEFOX_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --stacktrace
 
       - name: Upload Moviefox APK
         uses: actions/upload-artifact@v4
@@ -55,3 +88,15 @@ jobs:
           name: Moviefox-debug-apk
           path: Moviefox/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Upload signed Moviefox release APK
+        if: steps.release_signing.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Moviefox-release-apk
+          path: Moviefox/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Remove temporary release keystore
+        if: always() && steps.release_signing.outputs.ready == 'true'
+        run: rm -f "$RUNNER_TEMP/moviefox-release.p12"

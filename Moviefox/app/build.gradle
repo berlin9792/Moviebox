@@ -4,6 +4,17 @@ plugins {
     id "com.google.firebase.crashlytics"
 }
 
+def releaseKeystorePath = System.getenv("MOVIEFOX_RELEASE_KEYSTORE_FILE")
+def releaseStorePassword = System.getenv("MOVIEFOX_RELEASE_STORE_PASSWORD")
+def releaseKeyAlias = System.getenv("MOVIEFOX_RELEASE_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("MOVIEFOX_RELEASE_KEY_PASSWORD")
+def releaseSigningConfigured = [
+    releaseKeystorePath,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+].every { value -> value != null && !value.isEmpty() }
+
 android {
     namespace "com.moviefox.app"
     compileSdk 35
@@ -16,9 +27,24 @@ android {
         versionName "1.0"
     }
 
+    signingConfigs {
+        release {
+            if (releaseSigningConfigured) {
+                storeFile file(releaseKeystorePath)
+                storeType "pkcs12"
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
