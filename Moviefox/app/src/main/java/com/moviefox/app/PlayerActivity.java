@@ -3,6 +3,7 @@ package com.moviefox.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -11,6 +12,9 @@ import android.os.Looper;
 import android.util.Rational;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -21,6 +25,7 @@ import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.okhttp.OkHttpDataSource;
@@ -52,9 +57,19 @@ public final class PlayerActivity extends Activity {
     private static final MediaType JSON =
         MediaType.parse("application/json; charset=utf-8");
     private static final long SEEK_INCREMENT_MS = 10_000L;
+    private static final int DISPLAY_FIT = 0;
+    private static final int DISPLAY_FILL = 1;
+    private static final int DISPLAY_ZOOM = 2;
+    private static final int DISPLAY_FIXED_WIDTH = 3;
+    private static final int DISPLAY_FIXED_HEIGHT = 4;
+    private static final int DISPLAY_WIDE = 5;
+    private static final int DISPLAY_CLASSIC = 6;
+    private static final int DISPLAY_CINEMA = 7;
+    private static final int DISPLAY_FULLSCREEN = 8;
 
     private ExoPlayer exoPlayer;
     private PlayerView playerView;
+    private AspectRatioFrameLayout contentFrame;
     private JSONObject payload;
     private JSONArray streams;
     private JSONArray seasons;
@@ -66,6 +81,7 @@ public final class PlayerActivity extends Activity {
     private TextView subtitleView;
     private TextView qualityView;
     private TextView episodeView;
+    private TextView displayView;
     private TextView rewindFeedback;
     private TextView forwardFeedback;
     private LinearLayout topBar;
@@ -76,6 +92,9 @@ public final class PlayerActivity extends Activity {
         .writeTimeout(15, TimeUnit.SECONDS)
         .build();
     private Runnable feedbackHide;
+    private float displayAspectRatio;
+    private int previousRequestedOrientation;
+    private boolean fullscreen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,7 +102,9 @@ public final class PlayerActivity extends Activity {
         setContentView(R.layout.activity_player);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        previousRequestedOrientation = getRequestedOrientation();
         playerView = findViewById(R.id.player_view);
+        contentFrame = playerView.findViewById(androidx.media3.ui.R.id.exo_content_frame);
         String payloadJson = getIntent().getStringExtra(EXTRA_PAYLOAD_JSON);
         if (payloadJson == null) {
             finishWithError();
@@ -112,6 +133,7 @@ public final class PlayerActivity extends Activity {
             subtitleView = findViewById(R.id.player_subtitle);
             qualityView = findViewById(R.id.player_quality);
             episodeView = findViewById(R.id.player_episode_button);
+            displayView = findViewById(R.id.player_display_button);
             topBar = findViewById(R.id.player_top_bar);
             rewindFeedback = findViewById(R.id.player_rewind_feedback);
             forwardFeedback = findViewById(R.id.player_forward_feedback);
@@ -119,6 +141,7 @@ public final class PlayerActivity extends Activity {
             findViewById(R.id.player_close_button).setOnClickListener(view -> finish());
             qualityView.setOnClickListener(view -> showQualityPicker());
             episodeView.setOnClickListener(view -> showEpisodePicker());
+            displayView.setOnClickListener(view -> showDisplayPicker());
             episodeView.setVisibility(
                 seasons != null && seasons.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE
             );
@@ -136,6 +159,13 @@ public final class PlayerActivity extends Activity {
                         R.string.player_error,
                         Toast.LENGTH_LONG
                     ).show();
+                }
+
+                @Override
+                public void onVideoSizeChanged(androidx.media3.common.VideoSize videoSize) {
+                    if (displayAspectRatio > 0f) {
+                        contentFrame.post(() -> contentFrame.setAspectRatio(displayAspectRatio));
+                    }
                 }
             });
             playerView.setPlayer(exoPlayer);
@@ -232,6 +262,108 @@ public final class PlayerActivity extends Activity {
             })
             .setNegativeButton(android.R.string.cancel, null)
             .show();
+    }
+
+    private void showDisplayPicker() {
+        String[] options = {
+            getString(R.string.player_display_fit),
+            getString(R.string.player_display_fill),
+            getString(R.string.player_display_zoom),
+            getString(R.string.player_display_fixed_width),
+            getString(R.string.player_display_fixed_height),
+            getString(R.string.player_display_wide),
+            getString(R.string.player_display_classic),
+            getString(R.string.player_display_cinema),
+            getString(
+                fullscreen
+                    ? R.string.player_exit_fullscreen
+                    : R.string.player_enter_fullscreen
+            ),
+        };
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.player_display_title)
+            .setItems(options, (dialog, index) -> {
+                if (index == DISPLAY_FULLSCREEN) {
+                    toggleFullscreen();
+                } else {
+                    applyDisplayMode(index);
+                }
+            })
+            .show();
+    }
+
+    private void applyDisplayMode(int mode) {
+        displayAspectRatio = 0f;
+        int resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT;
+        switch (mode) {
+            case DISPLAY_FILL:
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL;
+                break;
+            case DISPLAY_ZOOM:
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM;
+                break;
+            case DISPLAY_FIXED_WIDTH:
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH;
+                break;
+            case DISPLAY_FIXED_HEIGHT:
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT;
+                break;
+            case DISPLAY_WIDE:
+                displayAspectRatio = 16f / 9f;
+                break;
+            case DISPLAY_CLASSIC:
+                displayAspectRatio = 4f / 3f;
+                break;
+            case DISPLAY_CINEMA:
+                displayAspectRatio = 21f / 9f;
+                break;
+            default:
+                break;
+        }
+        playerView.setResizeMode(resizeMode);
+        if (displayAspectRatio > 0f) {
+            contentFrame.setAspectRatio(displayAspectRatio);
+        }
+    }
+
+    private void toggleFullscreen() {
+        fullscreen = !fullscreen;
+        setRequestedOrientation(
+            fullscreen
+                ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                : previousRequestedOrientation
+        );
+        applySystemBarVisibility();
+    }
+
+    private void applySystemBarVisibility() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller == null) return;
+            if (fullscreen) {
+                controller.setSystemBarsBehavior(
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                );
+                controller.hide(WindowInsets.Type.systemBars());
+            } else {
+                controller.show(WindowInsets.Type.systemBars());
+            }
+            return;
+        }
+
+        View decorView = getWindow().getDecorView();
+        if (fullscreen) {
+            decorView.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            );
+        } else {
+            decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        }
     }
 
     private String formatQuality(JSONObject stream) {
@@ -595,6 +727,14 @@ public final class PlayerActivity extends Activity {
                 .setAspectRatio(new Rational(16, 9))
                 .build();
             enterPictureInPictureMode(params);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && fullscreen) {
+            applySystemBarVisibility();
         }
     }
 

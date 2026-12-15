@@ -120,6 +120,22 @@
             android:visibility="gone" />
 
         <TextView
+            android:id="@+id/player_display_button"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/player_glass_button"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/player_display"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/player_quality"
             android:layout_width="wrap_content"
             android:layout_height="42dp"

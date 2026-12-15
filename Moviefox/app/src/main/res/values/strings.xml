@@ -16,4 +16,16 @@
     <string name="player_only_one_quality">No other quality is available for this video.</string>
     <string name="player_episode_loading">Loading episode…</string>
     <string name="player_episode_load_error">Unable to load this episode.</string>
+    <string name="player_display">Screen</string>
+    <string name="player_display_title">Screen size</string>
+    <string name="player_display_fit">Fit (original)</string>
+    <string name="player_display_fill">Fill (stretch)</string>
+    <string name="player_display_zoom">Zoom (crop)</string>
+    <string name="player_display_fixed_width">Fixed width</string>
+    <string name="player_display_fixed_height">Fixed height</string>
+    <string name="player_display_wide">Widescreen 16:9</string>
+    <string name="player_display_classic">Classic 4:3</string>
+    <string name="player_display_cinema">Cinema 21:9</string>
+    <string name="player_enter_fullscreen">Enter fullscreen (landscape)</string>
+    <string name="player_exit_fullscreen">Exit fullscreen</string>
 </resources>
