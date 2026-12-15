@@ -1,5 +1,6 @@
 package com.moviefox.app;
 
+import android.animation.ObjectAnimator;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
@@ -7,15 +8,23 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.speech.RecognizerIntent;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.LinearInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.media3.common.util.UnstableApi;
@@ -49,6 +58,7 @@ import okhttp3.Response;
 public final class MainActivity extends Activity {
     private static final int REQUEST_VOICE_SEARCH = 4319;
     private static final int REQUEST_POST_NOTIFICATIONS = 4320;
+    private static final long STARTUP_MIN_DURATION_MS = 2500L;
     private static final String TAG = "MoviefoxFirebase";
     static final String START_URL =
         "https://appassets.androidplatform.net/assets/movieweb/index.html?app=android";
@@ -62,13 +72,23 @@ public final class MainActivity extends Activity {
     private WebViewAssetLoader assetLoader;
     private FirebaseRemoteConfig remoteConfig;
     private ConfigUpdateListenerRegistration remoteConfigListener;
+    private FrameLayout startupOverlay;
+    private ObjectAnimator startupOrbitAnimator;
+    private ObjectAnimator startupProgressAnimator;
+    private long startupStartedAt;
+    private Runnable dismissStartupRunnable;
     private boolean webPageReady;
+    private boolean startupPageReady;
+    private boolean startupDismissAnimating;
     private boolean remoteConfigReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        startupStartedAt = SystemClock.elapsedRealtime();
+        startupOverlay = findViewById(R.id.startup_overlay);
+        startStartupAnimation();
 
         webView = findViewById(R.id.web_view);
         assetLoader = new WebViewAssetLoader.Builder()
@@ -82,6 +102,75 @@ public final class MainActivity extends Activity {
         bridge.attachWebView(webView);
         initializeFirebase();
         webView.loadUrl(START_URL);
+    }
+
+    private void startStartupAnimation() {
+        ImageView logo = findViewById(R.id.startup_logo);
+        View orbit = findViewById(R.id.startup_orbit);
+        TextView tagline = findViewById(R.id.startup_tagline);
+        ProgressBar progress = findViewById(R.id.startup_progress);
+
+        logo.setAlpha(0f);
+        logo.setScaleX(0.72f);
+        logo.setScaleY(0.72f);
+        logo.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(760)
+            .setInterpolator(new OvershootInterpolator(1.15f))
+            .start();
+
+        startupOrbitAnimator = ObjectAnimator.ofFloat(orbit, View.ROTATION, 0f, 360f);
+        startupOrbitAnimator.setDuration(2400);
+        startupOrbitAnimator.setRepeatCount(ObjectAnimator.INFINITE);
+        startupOrbitAnimator.setInterpolator(new LinearInterpolator());
+        startupOrbitAnimator.start();
+
+        tagline.setAlpha(0f);
+        tagline.setTranslationY(12f);
+        tagline.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setStartDelay(320)
+            .setDuration(650)
+            .setInterpolator(new DecelerateInterpolator())
+            .start();
+
+        startupProgressAnimator = ObjectAnimator.ofInt(progress, "progress", 0, 100);
+        startupProgressAnimator.setDuration(2400);
+        startupProgressAnimator.setInterpolator(new DecelerateInterpolator());
+        startupProgressAnimator.start();
+    }
+
+    private void maybeHideStartupOverlay() {
+        if (
+            !startupPageReady ||
+            startupDismissAnimating ||
+            startupOverlay == null
+        ) {
+            return;
+        }
+
+        long remaining = STARTUP_MIN_DURATION_MS -
+            (SystemClock.elapsedRealtime() - startupStartedAt);
+        if (remaining > 0) {
+            if (dismissStartupRunnable != null) {
+                startupOverlay.removeCallbacks(dismissStartupRunnable);
+            }
+            dismissStartupRunnable = this::maybeHideStartupOverlay;
+            startupOverlay.postDelayed(dismissStartupRunnable, remaining);
+            return;
+        }
+
+        startupDismissAnimating = true;
+        if (startupOrbitAnimator != null) startupOrbitAnimator.cancel();
+        if (startupProgressAnimator != null) startupProgressAnimator.cancel();
+        startupOverlay.animate()
+            .alpha(0f)
+            .setDuration(320)
+            .withEndAction(() -> startupOverlay.setVisibility(View.GONE))
+            .start();
     }
 
     private void configureWebView() {
@@ -111,6 +200,8 @@ public final class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 if (url.startsWith(START_URL.substring(0, START_URL.indexOf('?')))) {
                     webPageReady = true;
+                    startupPageReady = true;
+                    maybeHideStartupOverlay();
                     applyMaintenanceState();
                 }
             }
@@ -162,6 +253,14 @@ public final class MainActivity extends Activity {
                 android.webkit.WebResourceError error
             ) {
                 if (request.isForMainFrame()) {
+                    if (
+                        request.getUrl().toString().startsWith(
+                            START_URL.substring(0, START_URL.indexOf('?'))
+                        )
+                    ) {
+                        startupPageReady = true;
+                        maybeHideStartupOverlay();
+                    }
                     Toast.makeText(
                         MainActivity.this,
                         R.string.web_load_error,
@@ -385,6 +484,14 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (startupOverlay != null) {
+            if (dismissStartupRunnable != null) {
+                startupOverlay.removeCallbacks(dismissStartupRunnable);
+            }
+            startupOverlay.animate().cancel();
+        }
+        if (startupOrbitAnimator != null) startupOrbitAnimator.cancel();
+        if (startupProgressAnimator != null) startupProgressAnimator.cancel();
         if (remoteConfigListener != null) {
             remoteConfigListener.remove();
             remoteConfigListener = null;

@@ -8,4 +8,71 @@
         android:id="@+id/web_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/startup_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/startup_background"
+        android:clickable="true"
+        android:focusable="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <FrameLayout
+                android:layout_width="232dp"
+                android:layout_height="232dp">
+
+                <View
+                    android:layout_width="220dp"
+                    android:layout_height="220dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/startup_glow" />
+
+                <View
+                    android:id="@+id/startup_orbit"
+                    android:layout_width="184dp"
+                    android:layout_height="184dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/startup_orbit" />
+
+                <ImageView
+                    android:id="@+id/startup_logo"
+                    android:layout_width="148dp"
+                    android:layout_height="148dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="fitCenter"
+                    android:src="@mipmap/icon" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/startup_tagline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:letterSpacing="0.18"
+                android:text="@string/startup_tagline"
+                android:textColor="#C5D8E9"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <ProgressBar
+                android:id="@+id/startup_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="190dp"
+                android:layout_height="3dp"
+                android:layout_marginTop="30dp"
+                android:max="100"
+                android:progress="0"
+                android:progressBackgroundTint="#33485A"
+                android:progressTint="#22D3A6" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

@@ -28,4 +28,5 @@
     <string name="player_display_cinema">Cinema 21:9</string>
     <string name="player_enter_fullscreen">Enter fullscreen (landscape)</string>
     <string name="player_exit_fullscreen">Exit fullscreen</string>
+    <string name="startup_tagline">MOVIES  •  SERIES  •  ANIME</string>
 </resources>
