@@ -1,0 +1,40 @@
+{
+  "parameters": {
+    "maintenance_mode": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN"
+    },
+    "maintenance_message": {
+      "defaultValue": {
+        "value": "MovieFox is under maintenance. Please try again later."
+      },
+      "valueType": "STRING"
+    },
+    "latest_version": {
+      "defaultValue": {
+        "value": "1.1.0"
+      },
+      "valueType": "STRING"
+    },
+    "update_url": {
+      "defaultValue": {
+        "value": "https://github.com/httplegit-fs/MovieFox-app/releases/download/1.0.0/MovieFox.apk"
+      },
+      "valueType": "STRING"
+    },
+    "update_message": {
+      "defaultValue": {
+        "value": "A new MovieFox update is available with improvements and fixes."
+      },
+      "valueType": "STRING"
+    },
+    "force_update": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "valueType": "BOOLEAN"
+    }
+  }
+}

@@ -10,3 +10,6 @@ local.properties
 
 node_modules/
 dist/
+
+# Firebase CLI local caches
+.firebase/
