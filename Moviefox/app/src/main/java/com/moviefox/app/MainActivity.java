@@ -360,9 +360,10 @@ public final class MainActivity extends Activity {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             dialog.getWindow().setDimAmount(0.72f);
         }
+        dialog.setCanceledOnTouchOutside(!forceUpdate);
 
         updateButton.setOnClickListener(buttonView -> {
-            dialog.dismiss();
+            if (!forceUpdate) dialog.dismiss();
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(updateUrl));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try {
@@ -374,7 +375,6 @@ public final class MainActivity extends Activity {
                     Toast.LENGTH_LONG
                 ).show();
             }
-            if (forceUpdate) moveTaskToBack(true);
         });
         nextButton.setOnClickListener(buttonView -> dialog.dismiss());
         dialog.show();

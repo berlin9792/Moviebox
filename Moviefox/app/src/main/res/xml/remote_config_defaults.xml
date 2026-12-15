@@ -6,7 +6,7 @@
     </entry>
     <entry>
         <key>maintenance_message</key>
-        <value>MovieFox is temporarily unavailable while we perform maintenance. Please try again soon.</value>
+        <value>MovieFox is temporarily unavailable while maintenance is in progress. Please try again later.</value>
     </entry>
     <entry>
         <key>latest_version</key>
@@ -18,7 +18,7 @@
     </entry>
     <entry>
         <key>update_message</key>
-        <value>A new MovieFox update is available with improvements and fixes.</value>
+        <value>A new MovieFox version is available. Tap Update now to open the official GitHub download.</value>
     </entry>
     <entry>
         <key>force_update</key>

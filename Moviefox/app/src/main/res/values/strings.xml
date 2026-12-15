@@ -29,7 +29,7 @@
     <string name="player_enter_fullscreen">Enter fullscreen (landscape)</string>
     <string name="player_exit_fullscreen">Exit fullscreen</string>
     <string name="startup_tagline">MOVIES  •  SERIES  •  ANIME</string>
-    <string name="update_link_error">Unable to open the update page.</string>
+    <string name="update_link_error">Unable to open the update link.</string>
     <string name="update_dialog_title">MovieFox Update</string>
     <string name="update_dialog_action">Update now</string>
     <string name="update_dialog_next">Next time</string>

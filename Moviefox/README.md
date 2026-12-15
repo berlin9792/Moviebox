@@ -48,8 +48,19 @@ The APK is uploaded as a GitHub Actions artifact.
   APK; later releases signed with this same key can update normally.
 - Analytics and Crashlytics initialize with the Firebase app. On Android 13+, notification
   permission is requested after the first-run welcome dialog is accepted.
-- Remote Config keys: `maintenance_mode` (Boolean, default `false`) and
+- Remote Config keys include `maintenance_mode` (Boolean) and
   `maintenance_message` (String). Enabling maintenance blocks the app UI.
+- To publish an app update, increment both `versionName` and `versionCode` in
+  `app/build.gradle`, build and publish the signed APK as a GitHub Release asset, then
+  set `latest_version` to the new `versionName` and `update_url` to that asset's direct
+  HTTPS download URL in Firebase Remote Config. Set `update_message` as desired and
+  publish the Remote Config changes. The app compares `latest_version` with its installed
+  version; a larger version shows the update dialog. For example, installed `1.1.0` only
+  gets prompted when `latest_version` is set to something greater, such as `1.2.0`.
+  Tapping **Update now** opens the configured GitHub Release URL; Android may ask the
+  user to confirm downloading and installing the APK. When `force_update` is `true`, the
+  dialog cannot be dismissed, and remains visible if the user returns from the download
+  link; it stops appearing once the installed version reaches `latest_version`.
 - The app subscribes to the FCM topic `moviefox_maintenance`. Send a notification to
   this topic from Firebase Console to notify users; changing Remote Config alone does
   not send a push notification.

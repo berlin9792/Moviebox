@@ -1,36 +1,42 @@
 {
   "parameters": {
     "maintenance_mode": {
+      "description": "Set true to show the maintenance screen and block normal app use.",
       "defaultValue": {
         "value": "false"
       },
       "valueType": "BOOLEAN"
     },
     "maintenance_message": {
+      "description": "Message displayed while maintenance_mode is true.",
       "defaultValue": {
-        "value": "MovieFox is under maintenance. Please try again later."
+        "value": "MovieFox is temporarily unavailable while maintenance is in progress. Please try again later."
       },
       "valueType": "STRING"
     },
     "latest_version": {
+      "description": "Latest release versionName. The update dialog appears when this is newer than the installed app version.",
       "defaultValue": {
         "value": "1.1.0"
       },
       "valueType": "STRING"
     },
     "update_url": {
+      "description": "Direct HTTPS URL of the APK asset in the GitHub Release. Update now opens this URL.",
       "defaultValue": {
         "value": "https://github.com/httplegit-fs/MovieFox-app/releases/download/1.0.0/MovieFox.apk"
       },
       "valueType": "STRING"
     },
     "update_message": {
+      "description": "Message displayed in the update dialog.",
       "defaultValue": {
-        "value": "A new MovieFox update is available with improvements and fixes."
+        "value": "A new MovieFox version is available. Tap Update now to open the official GitHub download."
       },
       "valueType": "STRING"
     },
     "force_update": {
+      "description": "When true, hides Next time and prevents dismissing the update dialog.",
       "defaultValue": {
         "value": "false"
       },
