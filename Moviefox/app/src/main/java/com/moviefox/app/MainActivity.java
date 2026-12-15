@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.speech.RecognizerIntent;
 import android.util.Log;
 import android.view.View;
@@ -58,7 +57,8 @@ import okhttp3.Response;
 public final class MainActivity extends Activity {
     private static final int REQUEST_VOICE_SEARCH = 4319;
     private static final int REQUEST_POST_NOTIFICATIONS = 4320;
-    private static final long STARTUP_MIN_DURATION_MS = 2500L;
+    private static final long STARTUP_TIMEOUT_MS = 1800L;
+    private static final long STARTUP_FADE_DURATION_MS = 180L;
     private static final String TAG = "MoviefoxFirebase";
     static final String START_URL =
         "https://appassets.androidplatform.net/assets/movieweb/index.html?app=android";
@@ -75,10 +75,8 @@ public final class MainActivity extends Activity {
     private FrameLayout startupOverlay;
     private ObjectAnimator startupOrbitAnimator;
     private ObjectAnimator startupProgressAnimator;
-    private long startupStartedAt;
     private Runnable dismissStartupRunnable;
     private boolean webPageReady;
-    private boolean startupPageReady;
     private boolean startupDismissAnimating;
     private boolean remoteConfigReady;
 
@@ -86,9 +84,10 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        startupStartedAt = SystemClock.elapsedRealtime();
         startupOverlay = findViewById(R.id.startup_overlay);
         startStartupAnimation();
+        dismissStartupRunnable = this::hideStartupOverlay;
+        startupOverlay.postDelayed(dismissStartupRunnable, STARTUP_TIMEOUT_MS);
 
         webView = findViewById(R.id.web_view);
         assetLoader = new WebViewAssetLoader.Builder()
@@ -138,37 +137,19 @@ public final class MainActivity extends Activity {
             .start();
 
         startupProgressAnimator = ObjectAnimator.ofInt(progress, "progress", 0, 100);
-        startupProgressAnimator.setDuration(2400);
+        startupProgressAnimator.setDuration(1600);
         startupProgressAnimator.setInterpolator(new DecelerateInterpolator());
         startupProgressAnimator.start();
     }
 
-    private void maybeHideStartupOverlay() {
-        if (
-            !startupPageReady ||
-            startupDismissAnimating ||
-            startupOverlay == null
-        ) {
-            return;
-        }
-
-        long remaining = STARTUP_MIN_DURATION_MS -
-            (SystemClock.elapsedRealtime() - startupStartedAt);
-        if (remaining > 0) {
-            if (dismissStartupRunnable != null) {
-                startupOverlay.removeCallbacks(dismissStartupRunnable);
-            }
-            dismissStartupRunnable = this::maybeHideStartupOverlay;
-            startupOverlay.postDelayed(dismissStartupRunnable, remaining);
-            return;
-        }
-
+    private void hideStartupOverlay() {
+        if (startupDismissAnimating || startupOverlay == null) return;
         startupDismissAnimating = true;
         if (startupOrbitAnimator != null) startupOrbitAnimator.cancel();
         if (startupProgressAnimator != null) startupProgressAnimator.cancel();
         startupOverlay.animate()
             .alpha(0f)
-            .setDuration(320)
+            .setDuration(STARTUP_FADE_DURATION_MS)
             .withEndAction(() -> startupOverlay.setVisibility(View.GONE))
             .start();
     }
@@ -200,8 +181,6 @@ public final class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 if (url.startsWith(START_URL.substring(0, START_URL.indexOf('?')))) {
                     webPageReady = true;
-                    startupPageReady = true;
-                    maybeHideStartupOverlay();
                     applyMaintenanceState();
                 }
             }
@@ -253,14 +232,6 @@ public final class MainActivity extends Activity {
                 android.webkit.WebResourceError error
             ) {
                 if (request.isForMainFrame()) {
-                    if (
-                        request.getUrl().toString().startsWith(
-                            START_URL.substring(0, START_URL.indexOf('?'))
-                        )
-                    ) {
-                        startupPageReady = true;
-                        maybeHideStartupOverlay();
-                    }
                     Toast.makeText(
                         MainActivity.this,
                         R.string.web_load_error,

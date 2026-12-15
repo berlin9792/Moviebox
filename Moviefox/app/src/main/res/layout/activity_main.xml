@@ -48,7 +48,10 @@
                     android:layout_height="148dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/app_name"
-                    android:scaleType="fitCenter"
+                    android:background="@drawable/startup_logo_circle"
+                    android:clipToOutline="true"
+                    android:padding="5dp"
+                    android:scaleType="centerCrop"
                     android:src="@mipmap/icon" />
             </FrameLayout>
 
