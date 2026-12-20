@@ -15,7 +15,7 @@
         android:layout_height="@dimen/exo_styled_bottom_bar_height"
         android:layout_gravity="bottom"
         android:layout_marginTop="@dimen/exo_styled_bottom_bar_margin_top"
-        android:background="@color/exo_bottom_bar_background"
+        android:background="@drawable/player_velvet_panel"
         android:layoutDirection="ltr">
 
         <LinearLayout
@@ -52,7 +52,7 @@
                 android:minWidth="64dp"
                 android:layout_height="38dp"
                 android:layout_marginEnd="4dp"
-                android:background="@drawable/player_glass_button"
+                android:background="@drawable/player_velvet_button"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -69,7 +69,7 @@
                 android:layout_width="44dp"
                 android:layout_height="38dp"
                 android:layout_marginEnd="4dp"
-                android:background="@drawable/player_glass_button"
+                android:background="@drawable/player_velvet_button"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -83,7 +83,7 @@
                 android:layout_width="40dp"
                 android:layout_height="38dp"
                 android:layout_marginEnd="4dp"
-                android:background="@drawable/player_glass_button"
+                android:background="@drawable/player_velvet_button"
                 android:contentDescription="@string/player_display_button"
                 android:padding="9dp"
                 android:src="@drawable/ic_player_display"
