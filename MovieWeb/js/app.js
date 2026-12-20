@@ -528,8 +528,12 @@
 
     $("topHeader").classList.toggle("hidden", viewName !== "home");
     document.querySelectorAll(".dh-bnav-item").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.nav === viewName);
+      const isActive = btn.dataset.nav === viewName;
+      btn.classList.toggle("active", isActive);
+      if (isActive) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
     });
+    if (window.MovieFoxGlassNav) window.MovieFoxGlassNav.setActive(viewName);
 
     if (pushHistory && state.activeView !== viewName) {
       state.viewHistory.push(viewName);
@@ -549,6 +553,179 @@
 
     window.scrollTo({ top: 0, behavior: "instant" });
     notifyNativeState();
+  }
+
+  function initLiquidDock() {
+    const dock = $("bottomNav");
+    const base = dock && dock.querySelector(".lg-dock-base");
+    const bubble = dock && dock.querySelector(".lg-dock-bubble");
+    const track = dock && dock.querySelector(".lg-dock-lens-track");
+    if (!dock || !base || !bubble || !track) return;
+
+    const tabs = Array.from(base.querySelectorAll(".lg-dock-tab"));
+    const lensItems = tabs.map((tab) => {
+      const item = document.createElement("div");
+      item.className = "lg-dock-lens-item";
+      Array.from(tab.children).forEach((child) => item.appendChild(child.cloneNode(true)));
+      track.appendChild(item);
+      return item;
+    });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let activeIndex = Math.max(0, tabs.findIndex((tab) => tab.classList.contains("active")));
+    let x = 5;
+    let targetX = 5;
+    let width = 0;
+    let targetWidth = 0;
+    let velocity = 0;
+    let widthVelocity = 0;
+    let frameId = 0;
+    let lastFrameTime = 0;
+    let pointerId = null;
+    let pointerStartX = 0;
+    let pointerStartTargetX = 0;
+    let isDragging = false;
+    let suppressPointerClick = false;
+
+    function renderPosition() {
+      bubble.style.width = `${Math.max(0, width)}px`;
+      bubble.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      track.style.transformOrigin = `${(width / 2).toFixed(2)}px center`;
+      track.style.transform = `translate3d(${(5 - x).toFixed(2)}px, 0, 0) scale(1.08)`;
+    }
+
+    function animateFrame(now) {
+      frameId = 0;
+      const delta = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+      const acceleration = (targetX - x) * 340 - velocity * 26;
+      const widthAcceleration = (targetWidth - width) * 340 - widthVelocity * 26;
+      velocity += acceleration * delta;
+      widthVelocity += widthAcceleration * delta;
+      x += velocity * delta;
+      width += widthVelocity * delta;
+      renderPosition();
+
+      if (
+        Math.abs(targetX - x) > 0.1 ||
+        Math.abs(velocity) > 0.2 ||
+        Math.abs(targetWidth - width) > 0.1 ||
+        Math.abs(widthVelocity) > 0.2
+      ) {
+        frameId = window.requestAnimationFrame(animateFrame);
+      } else {
+        x = targetX;
+        width = targetWidth;
+        renderPosition();
+      }
+    }
+
+    function selectTab(index, animate = true) {
+      if (index < 0 || index >= tabs.length) return;
+      activeIndex = index;
+      tabs.forEach((tab, tabIndex) => {
+        if (tabIndex === activeIndex) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+        tab.dataset.glassSelected = String(tabIndex === activeIndex);
+        lensItems[tabIndex].style.width = `${tab.offsetWidth}px`;
+      });
+      track.style.width = `${base.scrollWidth}px`;
+      targetX = tabs[index].offsetLeft + 5;
+      targetWidth = tabs[index].offsetWidth;
+
+      if (reduceMotion || !animate) {
+        if (frameId) window.cancelAnimationFrame(frameId);
+        frameId = 0;
+        x = targetX;
+        width = targetWidth;
+        velocity = 0;
+        widthVelocity = 0;
+        renderPosition();
+        return;
+      }
+
+      if (!frameId) {
+        lastFrameTime = performance.now();
+        frameId = window.requestAnimationFrame(animateFrame);
+      }
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(index));
+    });
+    dock.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+      pointerId = event.pointerId;
+      pointerStartX = event.clientX;
+      pointerStartTargetX = targetX;
+      isDragging = false;
+    });
+    dock.addEventListener("click", (event) => {
+      if (!suppressPointerClick) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    dock.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerId) return;
+      const distance = event.clientX - pointerStartX;
+      if (!isDragging && Math.abs(distance) < 5) return;
+      if (!isDragging) {
+        isDragging = true;
+        if (dock.setPointerCapture) dock.setPointerCapture(event.pointerId);
+        dock.classList.add("is-dragging");
+      }
+      event.preventDefault();
+      targetX = Math.max(
+        5,
+        Math.min(base.clientWidth - targetWidth + 5, pointerStartTargetX + distance)
+      );
+      if (!frameId) {
+        lastFrameTime = performance.now();
+        frameId = window.requestAnimationFrame(animateFrame);
+      }
+    });
+    dock.addEventListener("pointerup", (event) => {
+      if (event.pointerId !== pointerId) return;
+      const didDrag = isDragging;
+      pointerId = null;
+      isDragging = false;
+      dock.classList.remove("is-dragging");
+      if (!didDrag) return;
+
+      const center = targetX + targetWidth / 2;
+      const nearestIndex = tabs.reduce((nearest, tab, index) => {
+        const tabCenter = tab.offsetLeft + 5 + tab.offsetWidth / 2;
+        const nearestCenter = tabs[nearest].offsetLeft + 5 + tabs[nearest].offsetWidth / 2;
+        return Math.abs(tabCenter - center) < Math.abs(nearestCenter - center)
+          ? index
+          : nearest;
+      }, 0);
+      selectTab(nearestIndex);
+      suppressPointerClick = true;
+      window.setTimeout(() => {
+        suppressPointerClick = false;
+        tabs[nearestIndex].click();
+      }, 0);
+    });
+    dock.addEventListener("pointercancel", () => {
+      pointerId = null;
+      isDragging = false;
+      dock.classList.remove("is-dragging");
+      selectTab(activeIndex);
+    });
+    window.MovieFoxGlassNav = {
+      setActive(viewName) {
+        const index = tabs.findIndex((tab) => tab.dataset.nav === viewName);
+        if (index >= 0) selectTab(index);
+      },
+    };
+
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => selectTab(activeIndex, false)).observe(base);
+    } else {
+      window.addEventListener("resize", () => selectTab(activeIndex, false));
+    }
+    selectTab(activeIndex, false);
+    document.body.classList.add("liquid-dock-ready");
   }
 
   /* -------------------- HERO BANNER CAROUSEL -------------------- */
@@ -2909,6 +3086,7 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    initLiquidDock();
     detectAndroidBridge();
     initUserIdentity();
     bindWebVideoEvents();
