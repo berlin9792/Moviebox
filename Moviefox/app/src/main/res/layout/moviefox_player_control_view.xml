@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <View
         android:id="@id/exo_controls_background"
@@ -120,12 +122,18 @@
         </HorizontalScrollView>
     </FrameLayout>
 
-    <View
-        android:id="@id/exo_progress_placeholder"
+    <androidx.media3.ui.DefaultTimeBar
+        android:id="@id/exo_progress"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/exo_styled_progress_layout_height"
+        android:layout_height="48dp"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="@dimen/exo_styled_progress_margin_bottom" />
+        android:layout_marginBottom="@dimen/exo_styled_progress_margin_bottom"
+        app:bar_height="8dp"
+        app:touch_target_height="48dp"
+        app:scrubber_drawable="@drawable/player_glass_scrubber"
+        app:played_color="#C82B52"
+        app:buffered_color="#66C82B52"
+        app:unplayed_color="#3DFFFFFF" />
 
     <LinearLayout
         android:id="@id/exo_minimal_controls"

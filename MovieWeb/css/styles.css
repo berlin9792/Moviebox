@@ -33,7 +33,7 @@
   --radius-pill: 999px;
 
   --header-height: 102px;
-  --bottom-nav-height: 62px;
+  --bottom-nav-height: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --max-width: 1260px;
@@ -2384,6 +2384,14 @@ body.dh-maintenance-active {
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   transform: translateX(-50%);
+  transition: none;
+}
+
+.dh-bottom-nav .liquidGlass-effect {
+  background: rgba(255, 255, 255, 0.025);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  filter: none;
 }
 
 .dh-bottom-nav .liquidGlass-tint {
@@ -2476,6 +2484,24 @@ body.liquid-dock-ready .dh-bnav-item[data-glass-selected="true"] {
   display: flex;
   width: 100%;
   height: 100%;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0,
+    #000 var(--bx0, 0px),
+    transparent var(--bx1, 0px),
+    transparent var(--bx2, 0px),
+    #000 var(--bx3, 0px),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0,
+    #000 var(--bx0, 0px),
+    transparent var(--bx1, 0px),
+    transparent var(--bx2, 0px),
+    #000 var(--bx3, 0px),
+    #000 100%
+  );
 }
 
 .lg-dock-tab {
@@ -2494,6 +2520,7 @@ body.liquid-dock-ready .dh-bnav-item[data-glass-selected="true"] {
   overflow: hidden;
   pointer-events: none;
   will-change: transform, width;
+  contain: paint;
 }
 
 .lg-dock-lens {
@@ -2503,17 +2530,27 @@ body.liquid-dock-ready .dh-bnav-item[data-glass-selected="true"] {
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: inherit;
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.025) 55%),
-    linear-gradient(120deg, rgba(28, 183, 255, 0.07), rgba(29, 209, 113, 0.075));
+    linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.035) 55%),
+    linear-gradient(120deg, rgba(28, 183, 255, 0.08), rgba(29, 209, 113, 0.085));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.06),
     0 2px 12px rgba(0, 0, 0, 0.16),
     0 0 16px rgba(29, 209, 113, 0.07);
-  -webkit-backdrop-filter: blur(8px) saturate(175%);
-  backdrop-filter: blur(8px) saturate(175%);
+  -webkit-backdrop-filter: blur(10.6px) saturate(160%);
+  backdrop-filter: blur(10.6px) saturate(160%);
+  filter: url(#glass-distortion);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+
+body.no-webgl .lg-dock-lens {
+  border-color: rgba(255, 255, 255, 0.18);
+  background:
+    linear-gradient(120deg, rgba(28, 183, 255, 0.045), rgba(29, 209, 113, 0.055)),
+    rgba(24, 24, 30, 0.56);
+  -webkit-backdrop-filter: blur(10.6px) saturate(160%);
+  backdrop-filter: blur(10.6px) saturate(160%);
 }
 
 .lg-dock-lens-track {

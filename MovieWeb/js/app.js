@@ -563,21 +563,21 @@
     if (!dock || !base || !bubble || !track) return;
 
     const tabs = Array.from(base.querySelectorAll(".lg-dock-tab"));
+    if (!tabs.length) return;
     const lensItems = tabs.map((tab) => {
       const item = document.createElement("div");
       item.className = "lg-dock-lens-item";
       Array.from(tab.children).forEach((child) => item.appendChild(child.cloneNode(true)));
+      item.style.width = `${tab.offsetWidth}px`;
       track.appendChild(item);
       return item;
     });
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let activeIndex = Math.max(0, tabs.findIndex((tab) => tab.classList.contains("active")));
-    let x = 5;
-    let targetX = 5;
-    let width = 0;
-    let targetWidth = 0;
+    let x = tabs[activeIndex].offsetLeft + 5;
+    let targetX = x;
+    let bubbleWidth = tabs[activeIndex].offsetWidth;
     let velocity = 0;
-    let widthVelocity = 0;
     let frameId = 0;
     let lastFrameTime = 0;
     let pointerId = null;
@@ -585,12 +585,28 @@
     let pointerStartTargetX = 0;
     let isDragging = false;
     let suppressPointerClick = false;
+    let activeHeight = base.clientHeight - 10;
 
     function renderPosition() {
-      bubble.style.width = `${Math.max(0, width)}px`;
-      bubble.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
-      track.style.transformOrigin = `${(width / 2).toFixed(2)}px center`;
-      track.style.transform = `translate3d(${(5 - x).toFixed(2)}px, 0, 0) scale(1.08)`;
+      const stretch = Math.min(Math.abs(velocity) * 0.00038, 0.28);
+      const scaleX = 1 + stretch;
+      const scaleY = 1 / Math.sqrt(scaleX);
+      const drawnWidth = bubbleWidth * scaleX;
+      const drawnHeight = activeHeight * scaleY;
+      const bubbleX = x - (drawnWidth - bubbleWidth) / 2;
+      const bubbleY = (activeHeight - drawnHeight) / 2;
+      const baseStart = Math.max(0, bubbleX - 5);
+      const baseEnd = Math.min(base.clientWidth, bubbleX + drawnWidth - 5);
+
+      bubble.style.transform =
+        `translate3d(${bubbleX.toFixed(2)}px, ${bubbleY.toFixed(2)}px, 0) ` +
+        `scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+      base.style.setProperty("--bx0", `${Math.max(0, baseStart - 4)}px`);
+      base.style.setProperty("--bx1", `${Math.max(0, baseStart + 2)}px`);
+      base.style.setProperty("--bx2", `${Math.max(0, baseEnd - 2)}px`);
+      base.style.setProperty("--bx3", `${Math.max(0, baseEnd + 4)}px`);
+      track.style.transformOrigin = `${(bubbleX + drawnWidth / 2).toFixed(2)}px center`;
+      track.style.transform = `translate3d(${(5 - bubbleX).toFixed(2)}px, 0, 0) scale(1.115)`;
     }
 
     function animateFrame(now) {
@@ -598,23 +614,15 @@
       const delta = Math.min((now - lastFrameTime) / 1000, 0.05);
       lastFrameTime = now;
       const acceleration = (targetX - x) * 340 - velocity * 26;
-      const widthAcceleration = (targetWidth - width) * 340 - widthVelocity * 26;
       velocity += acceleration * delta;
-      widthVelocity += widthAcceleration * delta;
       x += velocity * delta;
-      width += widthVelocity * delta;
       renderPosition();
 
-      if (
-        Math.abs(targetX - x) > 0.1 ||
-        Math.abs(velocity) > 0.2 ||
-        Math.abs(targetWidth - width) > 0.1 ||
-        Math.abs(widthVelocity) > 0.2
-      ) {
+      if (Math.abs(targetX - x) > 0.1 || Math.abs(velocity) > 0.2) {
         frameId = window.requestAnimationFrame(animateFrame);
       } else {
         x = targetX;
-        width = targetWidth;
+        velocity = 0;
         renderPosition();
       }
     }
@@ -625,20 +633,14 @@
       tabs.forEach((tab, tabIndex) => {
         if (tabIndex === activeIndex) tab.setAttribute("aria-current", "page");
         else tab.removeAttribute("aria-current");
-        tab.dataset.glassSelected = String(tabIndex === activeIndex);
-        lensItems[tabIndex].style.width = `${tab.offsetWidth}px`;
       });
-      track.style.width = `${base.scrollWidth}px`;
       targetX = tabs[index].offsetLeft + 5;
-      targetWidth = tabs[index].offsetWidth;
 
       if (reduceMotion || !animate) {
         if (frameId) window.cancelAnimationFrame(frameId);
         frameId = 0;
         x = targetX;
-        width = targetWidth;
         velocity = 0;
-        widthVelocity = 0;
         renderPosition();
         return;
       }
@@ -649,9 +651,8 @@
       }
     }
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => selectTab(index));
-    });
+    track.style.width = `${base.scrollWidth}px`;
+    bubble.style.width = `${bubbleWidth}px`;
     dock.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
       pointerId = event.pointerId;
@@ -676,7 +677,7 @@
       event.preventDefault();
       targetX = Math.max(
         5,
-        Math.min(base.clientWidth - targetWidth + 5, pointerStartTargetX + distance)
+        Math.min(base.clientWidth - bubbleWidth + 5, pointerStartTargetX + distance)
       );
       if (!frameId) {
         lastFrameTime = performance.now();
@@ -691,7 +692,7 @@
       dock.classList.remove("is-dragging");
       if (!didDrag) return;
 
-      const center = targetX + targetWidth / 2;
+      const center = targetX + bubbleWidth / 2;
       const nearestIndex = tabs.reduce((nearest, tab, index) => {
         const tabCenter = tab.offsetLeft + 5 + tab.offsetWidth / 2;
         const nearestCenter = tabs[nearest].offsetLeft + 5 + tabs[nearest].offsetWidth / 2;
@@ -720,12 +721,31 @@
     };
 
     if (typeof ResizeObserver !== "undefined") {
-      new ResizeObserver(() => selectTab(activeIndex, false)).observe(base);
+      new ResizeObserver(() => {
+        track.style.width = `${base.scrollWidth}px`;
+        bubbleWidth = tabs[activeIndex].offsetWidth;
+        activeHeight = base.clientHeight - 10;
+        bubble.style.width = `${bubbleWidth}px`;
+        lensItems.forEach((item, index) => {
+          item.style.width = `${tabs[index].offsetWidth}px`;
+        });
+        selectTab(activeIndex, false);
+      }).observe(base);
     } else {
-      window.addEventListener("resize", () => selectTab(activeIndex, false));
+      window.addEventListener("resize", () => {
+        track.style.width = `${base.scrollWidth}px`;
+        bubbleWidth = tabs[activeIndex].offsetWidth;
+        activeHeight = base.clientHeight - 10;
+        bubble.style.width = `${bubbleWidth}px`;
+        lensItems.forEach((item, index) => {
+          item.style.width = `${tabs[index].offsetWidth}px`;
+        });
+        selectTab(activeIndex, false);
+      });
     }
     selectTab(activeIndex, false);
     document.body.classList.add("liquid-dock-ready");
+    document.body.classList.add("no-webgl");
   }
 
   /* -------------------- HERO BANNER CAROUSEL -------------------- */
