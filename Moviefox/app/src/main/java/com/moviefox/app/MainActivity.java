@@ -61,7 +61,7 @@ import okhttp3.Response;
 public final class MainActivity extends Activity {
     private static final int REQUEST_VOICE_SEARCH = 4319;
     private static final int REQUEST_POST_NOTIFICATIONS = 4320;
-    private static final long STARTUP_TIMEOUT_MS = 1800L;
+    private static final long STARTUP_TIMEOUT_MS = 15000L;
     private static final long STARTUP_FADE_DURATION_MS = 180L;
     private static final String TAG = "MoviefoxFirebase";
     static final String START_URL =
@@ -105,7 +105,24 @@ public final class MainActivity extends Activity {
         webView.addJavascriptInterface(bridge, MoviefoxBridge.BRIDGE_NAME);
         bridge.attachWebView(webView);
         initializeFirebase();
-        webView.loadUrl(START_URL);
+        startEmbeddedApi();
+    }
+
+    private void startEmbeddedApi() {
+        new Thread(() -> {
+            try {
+                EmbeddedApiServer.start(this);
+                runOnUiThread(() -> {
+                    if (webView != null) webView.loadUrl(START_URL);
+                });
+            } catch (Exception error) {
+                Log.e(TAG, "Unable to start embedded MovieBox API", error);
+                runOnUiThread(() -> {
+                    Toast.makeText(this, R.string.api_load_error, Toast.LENGTH_LONG).show();
+                    hideStartupOverlay();
+                });
+            }
+        }, "moviefox-local-api").start();
     }
 
     private void startStartupAnimation() {
@@ -186,6 +203,10 @@ public final class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 if (url.startsWith(START_URL.substring(0, START_URL.indexOf('?')))) {
                     webPageReady = true;
+                    if (dismissStartupRunnable != null) {
+                        startupOverlay.removeCallbacks(dismissStartupRunnable);
+                    }
+                    hideStartupOverlay();
                     applyMaintenanceState();
                     applyUpdateState();
                 }

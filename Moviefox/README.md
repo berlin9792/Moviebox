@@ -6,6 +6,8 @@ with Media3/ExoPlayer.
 
 ## Build locally
 
+Use JDK 17, Android SDK 35, and Python 3.11 on `PATH` for the Chaquopy build.
+
 ```bash
 cd Moviefox
 ./gradlew :app:assembleDebug
@@ -70,10 +72,11 @@ The APK is uploaded as a GitHub Actions artifact.
 
 - `MainActivity` loads the bundled `MovieWeb` HTML application from `MovieWeb/`.
 - The WebView asset loader serves the bundled UI; `/api/*` resource requests and bridge
-  API requests are forwarded to the configured MovieBox API origin.
+  API requests are served by a Flask backend embedded in the APK and bound to
+  `127.0.0.1`.
 - `MoviefoxBridge` exposes `DekhoHatkeBridge` to JavaScript.
-- Catalog API requests are made natively so the bundled UI does not depend on a local
-  Node.js proxy or browser CORS behavior.
+- The app does not depend on a user-hosted Node.js or Flask server. Catalog data, posters,
+  subtitles, and streams still require MovieBox's upstream API and media servers.
 - The bundled bottom navigation routes to Home, Explore, Downloads, and Me.
 - `fetchStreamsNative()` sends `/api/play` requests with native headers.
 - `playVideo()` starts `PlayerActivity`.

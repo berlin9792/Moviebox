@@ -32,7 +32,7 @@ import okhttp3.Response;
 @UnstableApi
 public final class MoviefoxBridge {
     static final String BRIDGE_NAME = "DekhoHatkeBridge";
-    static final String API_ORIGIN = "https://dekhodev.dekhohatke.store";
+    static final String API_ORIGIN = "http://127.0.0.1:8765";
     static final String API_PLAY_URL =
         API_ORIGIN + "/api/play";
     static final String USER_AGENT =
