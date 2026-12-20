@@ -180,6 +180,7 @@ public final class PlayerActivity extends Activity {
                 }
             });
             playerView.setPlayer(exoPlayer);
+            applyVelvetControlStyle();
             playerView.setControllerVisibilityListener(
                 (PlayerView.ControllerVisibilityListener)
                     visibility -> topBar.setVisibility(visibility)
@@ -191,6 +192,29 @@ public final class PlayerActivity extends Activity {
         } catch (Exception error) {
             android.util.Log.e("MovieFoxPlayer", "Unable to initialize playback", error);
             finishWithError();
+        }
+    }
+
+    private void applyVelvetControlStyle() {
+        int[] controlIds = {
+            androidx.media3.ui.R.id.exo_play_pause,
+            androidx.media3.ui.R.id.exo_prev,
+            androidx.media3.ui.R.id.exo_next,
+            androidx.media3.ui.R.id.exo_rew_with_amount,
+            androidx.media3.ui.R.id.exo_ffwd_with_amount,
+            androidx.media3.ui.R.id.exo_overflow_show,
+            androidx.media3.ui.R.id.exo_subtitle,
+            androidx.media3.ui.R.id.exo_settings,
+            androidx.media3.ui.R.id.exo_fullscreen,
+            androidx.media3.ui.R.id.exo_overflow_hide,
+            androidx.media3.ui.R.id.exo_minimal_fullscreen,
+        };
+        for (int controlId : controlIds) {
+            View control = playerView.findViewById(controlId);
+            if (control != null) {
+                control.setBackgroundResource(R.drawable.player_velvet_button);
+                control.setBackgroundTintList(null);
+            }
         }
     }
 

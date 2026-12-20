@@ -595,16 +595,10 @@
       const drawnHeight = activeHeight * scaleY;
       const bubbleX = x - (drawnWidth - bubbleWidth) / 2;
       const bubbleY = (activeHeight - drawnHeight) / 2;
-      const baseStart = Math.max(0, bubbleX - 5);
-      const baseEnd = Math.min(base.clientWidth, bubbleX + drawnWidth - 5);
 
       bubble.style.transform =
         `translate3d(${bubbleX.toFixed(2)}px, ${bubbleY.toFixed(2)}px, 0) ` +
         `scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
-      base.style.setProperty("--bx0", `${Math.max(0, baseStart - 4)}px`);
-      base.style.setProperty("--bx1", `${Math.max(0, baseStart + 2)}px`);
-      base.style.setProperty("--bx2", `${Math.max(0, baseEnd - 2)}px`);
-      base.style.setProperty("--bx3", `${Math.max(0, baseEnd + 4)}px`);
       track.style.transformOrigin = `${(bubbleX + drawnWidth / 2).toFixed(2)}px center`;
       track.style.transform = `translate3d(${(5 - bubbleX).toFixed(2)}px, 0, 0) scale(1.115)`;
     }

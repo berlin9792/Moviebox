@@ -131,8 +131,8 @@
         app:bar_height="8dp"
         app:touch_target_height="48dp"
         app:scrubber_drawable="@drawable/player_glass_scrubber"
-        app:played_color="#C82B52"
-        app:buffered_color="#66C82B52"
+        app:played_color="#1DD171"
+        app:buffered_color="#661DD171"
         app:unplayed_color="#3DFFFFFF" />
 
     <LinearLayout
