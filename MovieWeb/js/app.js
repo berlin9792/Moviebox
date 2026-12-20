@@ -12,6 +12,7 @@
     USER_AID: "dh_user_aid_v1",
     USER_TOKEN: "dh_user_token_v1",
     USER_LANG: "dh_user_lang_v1",
+    HOME_FEED: "moviefox_home_feed_v1",
     PREFS: "dh_user_prefs_v1",
     HISTORY: "dh_watch_history_v1",
     WATCHLIST: "dh_watchlist_v1",
@@ -23,6 +24,8 @@
   const LOCALE_DIRS = {
     en: "ltr", hi: "ltr", ar: "rtl", fr: "ltr", id: "ltr", ur: "rtl", fil: "ltr",
   };
+  const HOME_FEED_CACHE_TTL_MS = 15 * 60 * 1000;
+  const HOME_FEED_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
   const CHANNEL_CATEGORIES = {
     trending: ["All", "Action", "Romance", "Comedy", "Sci-Fi", "Thriller", "Horror", "Animation"],
@@ -55,6 +58,7 @@
 
   const state = {
     isAndroidApp: false,
+    startupContentReady: false,
     userAid: "",
     userToken: "",
     lang: "en",
@@ -145,6 +149,17 @@
       .replace(/'/g, "&#39;");
   }
 
+  function notifyStartupContentReady() {
+    if (state.startupContentReady) return;
+    state.startupContentReady = true;
+    if (!hasBridge("onStartupContentReady")) return;
+    try {
+      window.DekhoHatkeBridge.onStartupContentReady();
+    } catch (error) {
+      console.warn("Unable to notify Android that startup content is ready", error);
+    }
+  }
+
   function generateUuid() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
       return window.crypto.randomUUID();
@@ -169,6 +184,24 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (_) {}
+  }
+
+  function readHomeFeedCache() {
+    const cached = readStorage(STORE_KEYS.HOME_FEED, null);
+    if (!cached || cached.lang !== state.lang || !cached.payload) return null;
+    const age = Date.now() - Number(cached.savedAt);
+    if (!Number.isFinite(age) || age < 0 || age > HOME_FEED_CACHE_MAX_AGE_MS) return null;
+    return { payload: cached.payload, fresh: age < HOME_FEED_CACHE_TTL_MS };
+  }
+
+  function saveHomeFeedCache(payload) {
+    const cached = { lang: state.lang, savedAt: Date.now(), payload };
+    const persist = () => writeStorage(STORE_KEYS.HOME_FEED, cached);
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(persist, { timeout: 1500 });
+    } else {
+      window.setTimeout(persist, 0);
+    }
   }
 
   function showFirstRunDialog() {
@@ -210,11 +243,12 @@
     }, duration);
   }
 
-  function posterImgAttrs(url) {
+  function posterImgAttrs(url, { priority = false } = {}) {
     if (!url) return "";
     const safeUrl = escapeHtml(url);
     const proxyFallback = `/api/img?url=${encodeURIComponent(url)}`;
-    return `src="${safeUrl}" referrerpolicy="no-referrer" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${escapeHtml(proxyFallback)}';}"`;
+    const priorityAttrs = priority ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+    return `src="${safeUrl}" referrerpolicy="no-referrer" decoding="async" ${priorityAttrs} onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${escapeHtml(proxyFallback)}';}"`;
   }
 
   function normalizeOption(opt) {
@@ -768,7 +802,7 @@
         .map(
           (item, idx) => `
           <div class="dh-short-hero-card" data-hidx="${idx}">
-            <img ${posterImgAttrs(item.coverUrl)} alt="${escapeHtml(item.title)}">
+            <img ${posterImgAttrs(item.coverUrl, { priority: idx === 0 })} alt="${escapeHtml(item.title)}">
             <div class="dh-short-play" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </div>
@@ -786,7 +820,7 @@
         const typeLabel = item.subjectType === 2 ? "TV Series" : "Movie";
         return `
           <div class="dh-hero-slide ${idx === 0 ? "active" : ""}" data-hidx="${idx}">
-            <img ${posterImgAttrs(item.backdropUrl || item.coverUrl)} alt="${escapeHtml(item.title)}">
+            <img ${posterImgAttrs(item.backdropUrl || item.coverUrl, { priority: idx === 0 })} alt="${escapeHtml(item.title)}">
             <div class="dh-hero-slide-caption">
               <div class="dh-hero-tag-row">
                 <span class="dh-hero-pill">${escapeHtml(typeLabel)}</span>
@@ -806,7 +840,7 @@
         const meta = [year, genre || (item.subjectType === 2 ? "Series" : "Movie")].filter(Boolean).join(" | ");
         return `
           <div class="dh-hero-mini-card ${idx === 0 ? "active" : ""}" data-hidx="${idx}">
-            <img class="dh-hero-mini-poster" ${posterImgAttrs(item.coverUrl)} alt="">
+            <img class="dh-hero-mini-poster" ${posterImgAttrs(item.coverUrl, { priority: idx === 0 })} alt="">
             <div class="dh-hero-mini-info">
               <div class="dh-hero-mini-title">${escapeHtml(item.title)}</div>
               <div class="dh-hero-mini-meta">${escapeHtml(meta)}</div>
@@ -931,7 +965,7 @@
 
     card.innerHTML = `
       <div class="dh-poster-box">
-        ${item.coverUrl ? `<img class="dh-poster-img" ${posterImgAttrs(item.coverUrl)} alt="${escapeHtml(item.title)}">` : ""}
+        ${item.coverUrl ? `<img class="dh-poster-img" ${posterImgAttrs(item.coverUrl, { priority: opts.priorityPoster })} alt="${escapeHtml(item.title)}">` : ""}
         ${epTag ? `<span class="dh-badge-type">${escapeHtml(epTag)}</span>` : ""}
         ${langBadge ? `<span class="dh-badge-lang">${escapeHtml(langBadge)}</span>` : ""}
         ${opts.rankNum ? `<span class="dh-rank-watermark">${opts.rankNum}</span>` : item.rating ? `<span class="dh-badge-rating">${escapeHtml(item.rating)}</span>` : ""}
@@ -1052,7 +1086,10 @@
 
     const showRank = secIdx < 2 || /top|trending|rank/i.test(sec.title);
     sec.items.forEach((item, idx) => {
-      row.appendChild(createPosterCard(item, { rankNum: showRank && idx < 10 ? idx + 1 : null }));
+      row.appendChild(createPosterCard(item, {
+        rankNum: showRank && idx < 10 ? idx + 1 : null,
+        priorityPoster: secIdx === 0 && idx < 4,
+      }));
     });
     wrapper.appendChild(row);
     return wrapper;
@@ -1076,21 +1113,30 @@
     $("homeLoadMoreWrap").classList.add("hidden");
 
     const cacheKey = `${state.lang}:${channel}`;
-    if (!forceRefresh && state.channelCache.has(cacheKey)) {
-      renderChannelPayload(channel, state.channelCache.get(cacheKey));
-      return;
+    const memoryPayload = state.channelCache.get(cacheKey);
+    const persistentHomeCache = !memoryPayload && channel === "trending"
+      ? readHomeFeedCache()
+      : null;
+    const cachedPayload = memoryPayload || persistentHomeCache?.payload;
+    if (!forceRefresh && cachedPayload) {
+      state.channelCache.set(cacheKey, cachedPayload);
+      renderChannelPayload(channel, cachedPayload);
+      notifyStartupContentReady();
+      if (memoryPayload || persistentHomeCache?.fresh) return;
     }
 
     const container = $("homeSectionsContainer");
-    container.innerHTML = `
-      <div class="dh-section">
-        <div class="dh-skel-title"></div>
-        <div class="dh-hscroll-row">
-          <div class="dh-skel-card"></div><div class="dh-skel-card"></div>
-          <div class="dh-skel-card"></div><div class="dh-skel-card"></div>
-          <div class="dh-skel-card"></div><div class="dh-skel-card"></div>
-        </div>
-      </div>`;
+    if (!cachedPayload || forceRefresh) {
+      container.innerHTML = `
+        <div class="dh-section">
+          <div class="dh-skel-title"></div>
+          <div class="dh-hscroll-row">
+            <div class="dh-skel-card"></div><div class="dh-skel-card"></div>
+            <div class="dh-skel-card"></div><div class="dh-skel-card"></div>
+            <div class="dh-skel-card"></div><div class="dh-skel-card"></div>
+          </div>
+        </div>`;
+    }
 
     try {
       let payload;
@@ -1107,8 +1153,15 @@
 
       state.channelCache.set(cacheKey, payload);
       renderChannelPayload(channel, payload);
+      if (channel === "trending") {
+        saveHomeFeedCache(payload);
+      }
     } catch (err) {
-      container.innerHTML = `<div class="dh-center-msg">Could not load ${escapeHtml(channel)}: ${escapeHtml(err.message)}<br><br><button class="dh-btn dh-btn-surface" onclick="DekhoApp.switchChannel('${escapeHtml(channel)}', true)">Retry</button></div>`;
+      if (!cachedPayload || forceRefresh) {
+        container.innerHTML = `<div class="dh-center-msg">Could not load ${escapeHtml(channel)}: ${escapeHtml(err.message)}<br><br><button class="dh-btn dh-btn-surface" onclick="DekhoApp.switchChannel('${escapeHtml(channel)}', true)">Retry</button></div>`;
+      }
+    } finally {
+      notifyStartupContentReady();
     }
   }
 
@@ -1178,7 +1231,11 @@
     const grid = $("channelMainGrid");
     const isRank = channel === "ranking";
     items.forEach((it, idx) => {
-      grid.appendChild(createPosterCard(it, { rankNum: isRank ? idx + 1 : null, showFullMeta: true }));
+      grid.appendChild(createPosterCard(it, {
+        rankNum: isRank ? idx + 1 : null,
+        showFullMeta: true,
+        priorityPoster: idx < 4,
+      }));
     });
 
     state.channelHasMore = items.length >= 12;

@@ -77,6 +77,14 @@ public final class MoviefoxBridge {
     }
 
     @JavascriptInterface
+    public void onStartupContentReady() {
+        MainActivity activity = activityRef.get();
+        if (activity != null && !activity.isFinishing()) {
+            activity.runOnUiThread(activity::onStartupContentReady);
+        }
+    }
+
+    @JavascriptInterface
     public void playVideo(String payloadJson) {
         try {
             new JSONObject(payloadJson);

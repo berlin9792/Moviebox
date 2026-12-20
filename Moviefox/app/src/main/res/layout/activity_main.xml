@@ -66,12 +66,22 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:id="@+id/startup_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/startup_starting"
+                android:textColor="#9AAFC0"
+                android:textSize="12sp" />
+
             <ProgressBar
                 android:id="@+id/startup_progress"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="190dp"
                 android:layout_height="3dp"
-                android:layout_marginTop="30dp"
+                android:layout_marginTop="12dp"
                 android:max="100"
                 android:progress="0"
                 android:progressBackgroundTint="#33485A"

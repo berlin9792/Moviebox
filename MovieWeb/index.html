@@ -6,13 +6,26 @@
   <title>MovieFox — Movies, Series &amp; Anime</title>
 
   <!-- Preconnect to media CDNs for fast poster loading -->
+  <link rel="preconnect" href="https://pbcdn.aoneroom.com" crossorigin="">
   <link rel="preconnect" href="https://pbcdnw.aoneroom.com" crossorigin="">
   <link rel="preconnect" href="https://pacdn.aoneroom.com" crossorigin="">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="">
 
   <!-- Web fallback playback libraries (used only in standard browser; native Android app plays directly) -->
-  <script defer="" src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("app") !== "android") {
+      const cdnHint = document.createElement("link");
+      cdnHint.rel = "preconnect";
+      cdnHint.href = "https://cdn.jsdelivr.net";
+      cdnHint.crossOrigin = "";
+      document.head.appendChild(cdnHint);
+      ["dashjs@4.7.4/dist/dash.all.min.js", "hls.js@1.5.15/dist/hls.min.js"].forEach((path) => {
+        const script = document.createElement("script");
+        script.src = `https://cdn.jsdelivr.net/npm/${path}`;
+        script.async = false;
+        document.head.appendChild(script);
+      });
+    }
+  </script>
 
   <!-- Separated CSS -->
   <link rel="stylesheet" href="./css/styles.css">

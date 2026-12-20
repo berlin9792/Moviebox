@@ -2501,7 +2501,7 @@ body.liquid-dock-ready .dh-bnav-item[data-glass-selected="true"] {
   border-radius: 999px;
   overflow: hidden;
   pointer-events: none;
-  will-change: transform, width;
+  will-change: transform;
   contain: paint;
 }
 
@@ -2514,22 +2514,19 @@ body.liquid-dock-ready .dh-bnav-item[data-glass-selected="true"] {
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.035) 55%),
     linear-gradient(120deg, rgba(28, 183, 255, 0.08), rgba(29, 209, 113, 0.085));
+  background-color: rgba(15, 23, 19, 0.84);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.06),
     0 2px 12px rgba(0, 0, 0, 0.16),
     0 0 16px rgba(29, 209, 113, 0.07);
-  -webkit-backdrop-filter: blur(4px) saturate(140%);
-  backdrop-filter: blur(4px) saturate(140%);
 }
 
 body.no-webgl .lg-dock-lens {
   border-color: rgba(255, 255, 255, 0.18);
   background:
     linear-gradient(120deg, rgba(28, 183, 255, 0.045), rgba(29, 209, 113, 0.055)),
-    rgba(24, 24, 30, 0.56);
-  -webkit-backdrop-filter: blur(4px) saturate(140%);
-  backdrop-filter: blur(4px) saturate(140%);
+    rgba(18, 24, 22, 0.86);
 }
 
 .lg-dock-lens-track {

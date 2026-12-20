@@ -45,6 +45,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -53,6 +54,7 @@ import java.util.Map;
 
 import org.json.JSONObject;
 
+import okhttp3.Cache;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -72,15 +74,17 @@ public final class MainActivity extends Activity {
 
     private WebView webView;
     private MoviefoxBridge bridge;
-    private final OkHttpClient apiClient = new OkHttpClient();
+    private OkHttpClient apiClient;
     private WebViewAssetLoader assetLoader;
     private FirebaseRemoteConfig remoteConfig;
     private ConfigUpdateListenerRegistration remoteConfigListener;
     private FrameLayout startupOverlay;
     private ObjectAnimator startupOrbitAnimator;
-    private ObjectAnimator startupProgressAnimator;
     private Runnable dismissStartupRunnable;
+    private ProgressBar startupProgress;
+    private TextView startupStatus;
     private boolean webPageReady;
+    private boolean startupContentReady;
     private boolean startupDismissAnimating;
     private boolean remoteConfigReady;
     private boolean updateDialogShown;
@@ -89,7 +93,29 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        apiClient = new OkHttpClient.Builder()
+            .cache(new Cache(new File(getCacheDir(), "moviefox-posters"), 32L * 1024 * 1024))
+            .addNetworkInterceptor(chain -> {
+                Response response = chain.proceed(chain.request());
+                String path = chain.request().url().encodedPath();
+                String contentType = response.header("Content-Type", "");
+                if (
+                    response.isSuccessful() &&
+                    "/api/img".equals(path) &&
+                    contentType.startsWith("image/")
+                ) {
+                    return response.newBuilder()
+                        .header("Cache-Control", "public, max-age=604800")
+                        .build();
+                }
+                return response;
+            })
+            .build();
         startupOverlay = findViewById(R.id.startup_overlay);
+        startupProgress = findViewById(R.id.startup_progress);
+        startupStatus = findViewById(R.id.startup_status);
+        startupProgress.setIndeterminate(true);
+        updateStartupProgress(0, getString(R.string.startup_starting));
         startStartupAnimation();
         dismissStartupRunnable = this::hideStartupOverlay;
         startupOverlay.postDelayed(dismissStartupRunnable, STARTUP_TIMEOUT_MS);
@@ -113,12 +139,16 @@ public final class MainActivity extends Activity {
             try {
                 EmbeddedApiServer.start(this);
                 runOnUiThread(() -> {
-                    if (webView != null) webView.loadUrl(START_URL);
+                    if (webView != null) {
+                        updateStartupProgress(12, getString(R.string.startup_loading_app));
+                        webView.loadUrl(START_URL);
+                    }
                 });
             } catch (Exception error) {
                 Log.e(TAG, "Unable to start embedded MovieBox API", error);
                 runOnUiThread(() -> {
                     Toast.makeText(this, R.string.api_load_error, Toast.LENGTH_LONG).show();
+                    updateStartupProgress(100, getString(R.string.startup_load_error));
                     hideStartupOverlay();
                 });
             }
@@ -129,8 +159,6 @@ public final class MainActivity extends Activity {
         ImageView logo = findViewById(R.id.startup_logo);
         View orbit = findViewById(R.id.startup_orbit);
         TextView tagline = findViewById(R.id.startup_tagline);
-        ProgressBar progress = findViewById(R.id.startup_progress);
-
         logo.setAlpha(0f);
         logo.setScaleX(0.72f);
         logo.setScaleY(0.72f);
@@ -157,18 +185,34 @@ public final class MainActivity extends Activity {
             .setDuration(650)
             .setInterpolator(new DecelerateInterpolator())
             .start();
+    }
 
-        startupProgressAnimator = ObjectAnimator.ofInt(progress, "progress", 0, 100);
-        startupProgressAnimator.setDuration(1600);
-        startupProgressAnimator.setInterpolator(new DecelerateInterpolator());
-        startupProgressAnimator.start();
+    private void updateStartupProgress(int progress, String status) {
+        if (startupProgress == null || startupDismissAnimating) return;
+        if (progress > 0) startupProgress.setIndeterminate(false);
+        startupProgress.setProgress(Math.max(startupProgress.getProgress(), progress));
+        startupStatus.setText(status);
+    }
+
+    void onStartupContentReady() {
+        startupContentReady = true;
+        updateStartupProgress(92, getString(R.string.startup_ready));
+        maybeFinishStartup();
+    }
+
+    private void maybeFinishStartup() {
+        if (!webPageReady || !startupContentReady || startupOverlay == null) return;
+        if (dismissStartupRunnable != null) {
+            startupOverlay.removeCallbacks(dismissStartupRunnable);
+        }
+        updateStartupProgress(100, getString(R.string.startup_ready));
+        hideStartupOverlay();
     }
 
     private void hideStartupOverlay() {
         if (startupDismissAnimating || startupOverlay == null) return;
         startupDismissAnimating = true;
         if (startupOrbitAnimator != null) startupOrbitAnimator.cancel();
-        if (startupProgressAnimator != null) startupProgressAnimator.cancel();
         startupOverlay.animate()
             .alpha(0f)
             .setDuration(STARTUP_FADE_DURATION_MS)
@@ -196,17 +240,28 @@ public final class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int progress) {
+                super.onProgressChanged(view, progress);
+                if (webPageReady || startupContentReady) return;
+                int startupValue = 12 + (progress * 68 / 100);
+                updateStartupProgress(
+                    startupValue,
+                    getString(R.string.startup_loading_app_progress, progress)
+                );
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 if (url.startsWith(START_URL.substring(0, START_URL.indexOf('?')))) {
                     webPageReady = true;
-                    if (dismissStartupRunnable != null) {
-                        startupOverlay.removeCallbacks(dismissStartupRunnable);
+                    if (!startupContentReady) {
+                        updateStartupProgress(80, getString(R.string.startup_loading_catalog));
                     }
-                    hideStartupOverlay();
+                    maybeFinishStartup();
                     applyMaintenanceState();
                     applyUpdateState();
                 }
@@ -264,6 +319,8 @@ public final class MainActivity extends Activity {
                         R.string.web_load_error,
                         Toast.LENGTH_LONG
                     ).show();
+                    updateStartupProgress(100, getString(R.string.startup_load_error));
+                    hideStartupOverlay();
                 }
             }
         });
@@ -593,7 +650,6 @@ public final class MainActivity extends Activity {
             startupOverlay.animate().cancel();
         }
         if (startupOrbitAnimator != null) startupOrbitAnimator.cancel();
-        if (startupProgressAnimator != null) startupProgressAnimator.cancel();
         if (remoteConfigListener != null) {
             remoteConfigListener.remove();
             remoteConfigListener = null;
